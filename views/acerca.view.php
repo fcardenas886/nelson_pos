@@ -145,3 +145,23 @@
     <?php endforeach; ?>
   </div>
 </div>
+
+<!-- Ficha Desarrollador: SoluTI Loncoche -->
+<div style="background: rgba(15, 23, 42, 0.4); border: 1px solid var(--border-dark); border-radius: 16px; padding: 1.5rem; margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+  <div style="display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap;">
+    <a href="https://fcardenas886.github.io/soluti/" target="_blank" rel="noopener noreferrer">
+      <img src="assets/icons/soluti-logo.svg" alt="SoluTI" style="height: 36px; width: auto;">
+    </a>
+    <div>
+      <div style="font-size: 1rem; font-weight: 700; color: #fff;">
+        Desarrollado por SoluTI
+      </div>
+      <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.15rem;">
+        Sistemas de venta e inventario para pymes · <i class="fa-solid fa-location-dot" style="color: #f43f5e;"></i> Loncoche, Región de La Araucanía
+      </div>
+    </div>
+  </div>
+  <a href="https://fcardenas886.github.io/soluti/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-size: 0.85rem; color: #38bdf8; border-color: rgba(56, 189, 248, 0.3);">
+    <i class="fa-solid fa-arrow-up-right-from-square"></i> Visitar SoluTI
+  </a>
+</div>

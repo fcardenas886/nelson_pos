@@ -1,13 +1,21 @@
 </main>
 
-<footer style="text-align: center; padding: 1.5rem; color: var(--text-muted); font-size: 0.85rem; border-top: 1px solid var(--border-dark); margin-top: auto;">
-  <p>
-    &copy; <?= date('Y') ?> Minimarket POS Web 
-    <a href="acerca.php" style="color: var(--primary); font-weight: 600; text-decoration: none; margin-left: 0.25rem;" title="Ver evolución del sistema y notas de versiones">
+<footer style="text-align: center; padding: 0.65rem 1rem; color: var(--text-muted); font-size: 0.82rem; border-top: 1px solid var(--border-dark); margin-top: auto; background: rgba(15, 23, 42, 0.3);">
+  <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
+    <span>Desarrollado por</span>
+    <a href="https://fcardenas886.github.io/soluti/" target="_blank" rel="noopener noreferrer" 
+       title="SoluTI · Sistemas de venta e inventario para pymes · Loncoche"
+       style="color: #38bdf8; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;">
+      <img src="assets/icons/soluti-isotipo.svg" alt="SoluTI Loncoche" style="height: 18px; width: 18px; vertical-align: middle;">
+      SoluTI
+    </a>
+    <span style="color: #cbd5e1; font-weight: 600;">Loncoche</span>
+    <span style="opacity: 0.4;">·</span>
+    <span>&copy; <?= date('Y') ?> Minimarket POS Web</span>
+    <a href="acerca.php" style="color: var(--primary); font-weight: 600; text-decoration: none;" title="Ver evolución del sistema y notas de versiones">
       <?= APP_VERSION ?> · Acerca de y Novedades
     </a>
-    — Operando en Laragon (PHP + MySQL)
-  </p>
+  </div>
 </footer>
 
 <?php if (!empty($_SESSION['usuario']) && ($iaActivoGlobal ?? true)): ?>

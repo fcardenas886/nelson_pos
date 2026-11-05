@@ -5,9 +5,14 @@
       <h1 style="font-size: 1.5rem; font-weight: 700;">Toma de Inventario</h1>
       <p style="color: var(--text-muted); font-size: 0.9rem;">Cuenta el stock físico, compáralo con el sistema y ajusta las diferencias de una vez.</p>
     </div>
-    <button onclick="abrirNuevaToma()" class="btn btn-primary">
-      <i class="fa-solid fa-clipboard-list"></i> Nueva toma
-    </button>
+    <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+      <a href="inventario_express.php" class="btn btn-secondary" style="color: #f59e0b; border-color: rgba(245, 158, 11, 0.4);">
+        <i class="fa-solid fa-bolt"></i> Inventario Exprés
+      </a>
+      <button onclick="abrirNuevaToma()" class="btn btn-primary">
+        <i class="fa-solid fa-clipboard-list"></i> Nueva toma
+      </button>
+    </div>
   </div>
 
   <div class="table-card">

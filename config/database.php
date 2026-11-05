@@ -1,10 +1,17 @@
 <?php
 // Version de la app: unica fuente de verdad, para que login y footer nunca queden desincronizados.
-define('APP_VERSION', 'v4.12.0');
+define('APP_VERSION', 'v4.13.0');
 
 // Novedades reales por versión, para la pantalla de bienvenida y el módulo "Acerca de".
 // Registra la cronología completa de la evolución del sistema desde su inicio.
 define('APP_CHANGELOG', [
+    'v4.13.0' => [
+        'Módulo de Inventario Exprés (Conteo y Ajuste Inmediato): Nueva herramienta de control de stock de pasillo para escaneo rápido con pistola lectora o búsqueda por teclado.',
+        'Ajuste Inmediato Producto a Producto: Eliminación de discrepancias por ventas simultáneas en caja al procesar la actualización al instante mediante transacciones atómicas con bloqueo seguro.',
+        'Lectura de Stock en Tiempo Real y Cálculo de Diferencias: Visualización instantánea del saldo en sistema, ingreso ágil de cantidad física y cálculo automático de mermas o sobrantes.',
+        'Trazabilidad Total en Kardex y Ajustes: Cada conteo genera automáticamente el registro en ajustes de stock con costeo unitario y movimientos de entrada/salida en Kardex.',
+        'Sesión en Vivo con Comprobante Imprimible: Historial cronológico de los ajustes realizados durante la jornada con métricas globales e impresión de comprobante de cuadratura.',
+    ],
     'v4.12.0' => [
         'Productos sin Control de Stock (Stock Fijo): Nueva opción por producto para desactivar el descuento de inventario en ventas y devoluciones, ideal para pan, verduras, plantas o servicios.',
         'Normalización Automática de Saldos: Al desmarcar el control de inventario en productos con saldo negativo histórico, el sistema limpia y restablece automáticamente el stock a 0.',
