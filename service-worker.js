@@ -1,6 +1,6 @@
 // Service Worker Autónomo para Minimarket POS
 // Versión de caché alineada con el sistema
-const CACHE_NAME = 'minimarket-pos-cache-v4.13.0';
+const CACHE_NAME = 'minimarket-pos-cache-v4.14.0';
 
 const PRECACHE_ASSETS = [
   'pos.php',
@@ -21,7 +21,7 @@ const PRECACHE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[SW] Precargando App Shell y recursos estáticos...');
+      console.log('[SW] Precargando App Shell y recursos estáticos v4.14.0...');
       return Promise.allSettled(
         PRECACHE_ASSETS.map((url) =>
           fetch(url)
@@ -61,28 +61,36 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1. Navegación (Páginas HTML como pos.php): Network First con fallback a Cache
+  // 1. Navegación (Páginas HTML como pos.php): Network First con timeout acelerado (2.5s) y fallback a Cache
   if (req.mode === 'navigate' || req.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.status === 200) {
-            const resClone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
-          }
-          return res;
-        })
-        .catch(async () => {
-          console.log('[SW] Sin conexión: Sirviendo pos.php desde caché');
+      (async () => {
+        try {
+          const fetchPromise = fetch(req).then((res) => {
+            if (res.status === 200) {
+              const resClone = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, resClone));
+            }
+            return res;
+          });
+
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('NetworkTimeout')), 2500)
+          );
+
+          return await Promise.race([fetchPromise, timeoutPromise]);
+        } catch (err) {
+          console.log('[SW] Sin conexión o VPS caída: Sirviendo pos.php desde caché PWA');
           const cached = await caches.match(req);
           if (cached) return cached;
           const cachedPos = await caches.match('pos.php');
           if (cachedPos) return cachedPos;
           return new Response(
-            '<html><head><meta charset="utf-8"><title>Modo Offline</title></head><body style="background:#0f172a;color:#fff;font-family:sans-serif;text-align:center;padding:3rem;"><h2>Modo Contingencia Activo</h2><p>Abriendo terminal de caja...</p><script>window.location.href="pos.php";</script></body></html>',
-            { headers: { 'Content-Type': 'text/html' } }
+            '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Nelson POS - Modo Offline</title><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="background:#0f172a;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;padding:1rem;box-sizing:border-box;"><div style="background:#1e293b;border:1px solid #334155;border-radius:12px;padding:2rem;max-width:440px;text-align:center;"><h2 style="margin-top:0;color:#fbbf24;">⚡ Modo Contingencia PWA</h2><p style="color:#94a3b8;font-size:0.95rem;line-height:1.5;">El servidor central se encuentra temporalmente inalcanzable. Abriendo terminal de punto de venta offline...</p><a href="pos.php" style="display:inline-block;background:#3b82f6;color:#fff;padding:0.65rem 1.4rem;border-radius:8px;font-weight:600;text-decoration:none;margin-top:1rem;">Abrir Terminal POS</a></div></body></html>',
+            { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
           );
-        })
+        }
+      })()
     );
     return;
   }

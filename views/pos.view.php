@@ -1,14 +1,19 @@
 <?php if (!$turnoActivo): ?>
-<div style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); z-index: 2000; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 2rem;">
+<div id="overlayCajaCerrada" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); z-index: 2000; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 2rem;">
   <div style="background: var(--card-bg); border: 1px solid var(--border-dark); padding: 3.5rem 3rem; border-radius: 16px; box-shadow: var(--shadow-lg); max-width: 500px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
     <i class="fa-solid fa-cash-register" style="font-size: 4rem; color: var(--warning); margin-bottom: 1.5rem;"></i>
     <h2 style="font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 1rem;">Caja Registradora Cerrada</h2>
     <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 2rem; line-height: 1.5;">
       Debes iniciar o abrir tu turno de caja registradora antes de poder procesar ventas en el sistema.
     </p>
-    <a href="caja.php" class="btn btn-success" style="padding: 0.85rem 2rem; font-size: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: bold; border-radius: 8px; text-decoration: none;">
-      <i class="fa-solid fa-key"></i> Ir a Abrir Turno / Caja
-    </a>
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center;">
+      <a href="caja.php" class="btn btn-success" style="padding: 0.85rem 1.8rem; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: bold; border-radius: 8px; text-decoration: none;">
+        <i class="fa-solid fa-key"></i> Ir a Abrir Turno / Caja
+      </a>
+      <button type="button" id="btnAbrirCajaContingencia" onclick="habilitarVentaContingenciaOffline()" class="btn btn-warning" style="display: none; padding: 0.85rem 1.8rem; font-size: 0.95rem; font-weight: bold; border-radius: 8px; cursor: pointer;">
+        <i class="fa-solid fa-bolt"></i> Vender en Contingencia
+      </button>
+    </div>
   </div>
 </div>
 <?php endif; ?>

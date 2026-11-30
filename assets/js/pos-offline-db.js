@@ -174,11 +174,23 @@ class PosOfflineDB {
   }
 
   /**
-   * Búsqueda de productos en IndexedDB (código de barras, PLU, código alternativo o texto)
+   * Búsqueda de productos en IndexedDB (código de barras, PLU, código alternativo, texto, categoría y ofertas)
+   * @param {string} query Texto o código a buscar
+   * @param {object|number} opciones Objeto de filtros { categoriaId, soloOfertas } o número categoriaId
    */
-  async buscarProductoOffline(query) {
+  async buscarProductoOffline(query, opciones = {}) {
     await this.init();
     const q = String(query || '').trim().toLowerCase();
+
+    // Normalizar opciones de filtrado
+    let catFiltro = 0;
+    let soloOfertas = false;
+    if (typeof opciones === 'number') {
+      catFiltro = parseInt(opciones) || 0;
+    } else if (typeof opciones === 'object' && opciones !== null) {
+      catFiltro = parseInt(opciones.categoriaId) || 0;
+      soloOfertas = Boolean(opciones.soloOfertas);
+    }
 
     return new Promise((resolve) => {
       try {
@@ -206,9 +218,18 @@ class PosOfflineDB {
             if (pr && pr.ProductoID) promoMap.set(pr.ProductoID, pr);
           }
 
+          // Filtrar catálogo preliminarmente por categoría u ofertas si aplica
+          let prodsFiltrados = prods;
+          if (catFiltro > 0) {
+            prodsFiltrados = prodsFiltrados.filter(p => p && parseInt(p.CategoriaID) === catFiltro);
+          }
+          if (soloOfertas) {
+            prodsFiltrados = prodsFiltrados.filter(p => p && promoMap.has(p.ProductoID));
+          }
+
           // Si query está vacío, retornar catálogo inicial (hasta 80 productos) para poblar la grilla visual
           if (!q) {
-            const iniciales = prods.slice(0, 80).map(p => this._formatearResultado(p, promoMap.get(p.ProductoID), null)).filter(Boolean);
+            const iniciales = prodsFiltrados.slice(0, 80).map(p => this._formatearResultado(p, promoMap.get(p.ProductoID), null)).filter(Boolean);
             resolve(iniciales);
             return;
           }
@@ -227,7 +248,7 @@ class PosOfflineDB {
           if (altByCode.has(q)) {
             const matchAlt = altByCode.get(q);
             const p = prods.find(item => item && item.ProductoID === matchAlt.ProductoID);
-            if (p) {
+            if (p && (!catFiltro || parseInt(p.CategoriaID) === catFiltro)) {
               const promo = promoMap.get(p.ProductoID);
               const formatted = this._formatearResultado(p, promo, matchAlt);
               if (formatted) resultados.push(formatted);
@@ -235,7 +256,7 @@ class PosOfflineDB {
           }
 
           // 2. Coincidencias en productos principales (seguro contra nulos)
-          for (const p of prods) {
+          for (const p of prodsFiltrados) {
             if (!p) continue;
             const cod = p.CodigoBarras ? String(p.CodigoBarras).trim().toLowerCase() : '';
             const plu = p.CodigoPLU ? String(p.CodigoPLU).trim().toLowerCase() : '';
@@ -251,7 +272,7 @@ class PosOfflineDB {
               if (formatted) resultados.push(formatted);
             }
 
-            if (resultados.length >= 50) break;
+            if (resultados.length >= 60) break;
           }
 
           resolve(resultados);

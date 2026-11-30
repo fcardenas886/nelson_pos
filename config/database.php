@@ -1,10 +1,18 @@
 <?php
 // Version de la app: unica fuente de verdad, para que login y footer nunca queden desincronizados.
-define('APP_VERSION', 'v4.13.0');
+define('APP_VERSION', 'v4.14.0');
 
 // Novedades reales por versión, para la pantalla de bienvenida y el módulo "Acerca de".
 // Registra la cronología completa de la evolución del sistema desde su inicio.
 define('APP_CHANGELOG', [
+    'v4.14.0' => [
+        'Blindaje Integral de Contingencia Offline PWA: Garantía de operación continua y ventas ininterrumpidas ante caídas del servidor o corte de internet.',
+        'Catálogo Offline Resiliente: Búsqueda instantánea en IndexedDB protegida contra valores nulos en códigos de barras y PLU con población garantizada de grilla sin pantallas en blanco.',
+        'Navegación Offline por Categorías y Ofertas: Filtrado ágil por departamentos y promociones vigentes ejecutado 100% en local desde el almacenamiento del navegador.',
+        'Sincronización Periódica en Segundo Plano: Actualización silenciosa y automática del catálogo cada 10 minutos para mantener precios, packs y existencias siempre actualizados.',
+        'Carga PWA Ultrarrápida con Fallback Acelerado: Intercepción en Service Worker con timeout de 2.5s que abre el terminal POS al instante si el servidor no responde.',
+        'Apertura de Contingencia y Diagnóstico: Desbloqueo directo de caja offline para ventas inmediatas y botón "Comprobar Red" para verificación manual y sincronización automática.',
+    ],
     'v4.13.0' => [
         'Módulo de Inventario Exprés (Conteo y Ajuste Inmediato): Nueva herramienta de control de stock de pasillo para escaneo rápido con pistola lectora o búsqueda por teclado.',
         'Ajuste Inmediato Producto a Producto: Eliminación de discrepancias por ventas simultáneas en caja al procesar la actualización al instante mediante transacciones atómicas con bloqueo seguro.',

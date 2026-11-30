@@ -358,7 +358,7 @@ function setCategoriaTactil(catId, btn) {
 }
 
 // Helper unificado de búsqueda con tolerancia a fallos y fallback offline a IndexedDB
-async function buscarProductoConFallback(query) {
+async function buscarProductoConFallback(query, filtrosOffline = {}) {
   query = String(query).trim();
   if (!query) return [];
 
@@ -386,10 +386,10 @@ async function buscarProductoConFallback(query) {
     marcarModoDesconectado(true);
   }
 
-  // 2. Fallback transparente a IndexedDB
+  // 2. Fallback transparente a IndexedDB con soporte de filtros
   if (window.posOfflineDB) {
     try {
-      const offlineResults = await window.posOfflineDB.buscarProductoOffline(query);
+      const offlineResults = await window.posOfflineDB.buscarProductoOffline(query, filtrosOffline);
       if (offlineResults && offlineResults.length > 0) {
         return offlineResults;
       }
@@ -700,8 +700,12 @@ async function cargarProductos(query = '') {
   const grid = document.getElementById('productGrid');
   if (!grid) return;
 
+  const catActual = (filtroCatalogoActual === 'categoria' ? categoriaFiltroActual : (modoPosLayout === 'tactil' ? categoriaTactilActual : 0));
+  const soloOfertas = (filtroCatalogoActual === 'ofertas');
+  const opcionesFiltro = { categoriaId: catActual, soloOfertas: soloOfertas };
+
   if (query) {
-    const productos = await buscarProductoConFallback(query);
+    const productos = await buscarProductoConFallback(query, opcionesFiltro);
     productosCache = productos;
     renderProductosGrid();
     return;
@@ -738,7 +742,7 @@ async function cargarProductos(query = '') {
     console.warn('[POS] Error al cargar productos por red. Intentando IndexedDB...', err);
     marcarModoDesconectado(true);
     if (window.posOfflineDB) {
-      const offlineProds = await window.posOfflineDB.buscarProductoOffline(query);
+      const offlineProds = await window.posOfflineDB.buscarProductoOffline(query, opcionesFiltro);
       productosCache = offlineProds;
       renderProductosGrid();
     } else {
@@ -2430,10 +2434,14 @@ function marcarModoDesconectado(desconectado) {
         ? '<i class="fa-solid fa-flask"></i> <strong>Modo Contingencia Forzado (Prueba)</strong> &bull; Operando sobre IndexedDB'
         : '<i class="fa-solid fa-triangle-exclamation"></i> <strong>Modo Contingencia (Sin Conexión)</strong> &bull; Las ventas se guardan en este equipo';
     }
+    const btnContingencia = document.getElementById('btnAbrirCajaContingencia');
+    if (btnContingencia) btnContingencia.style.display = 'inline-flex';
   } else {
     if (bar && !posModoOfflineForzado) {
       bar.style.display = 'none';
     }
+    const btnContingencia = document.getElementById('btnAbrirCajaContingencia');
+    if (btnContingencia) btnContingencia.style.display = 'none';
     if (pill) {
       pill.style.background = 'rgba(16, 185, 129, 0.12)';
       pill.style.borderColor = 'rgba(16, 185, 129, 0.3)';
@@ -2562,16 +2570,26 @@ async function actualizarBadgePendientes() {
 async function sincronizarCatalogoOfflineSilencioso() {
   if (posEstadoOfflineActivo || posModoOfflineForzado || !window.posOfflineDB) return;
   try {
-    const res = await fetch('api/catalogo_offline.php?_t=' + Date.now());
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    const res = await fetch('api/catalogo_offline.php?_t=' + Date.now(), { signal: controller.signal });
+    clearTimeout(timeoutId);
     if (!res.ok) return;
     const data = await res.json();
     if (data && data.success) {
       await window.posOfflineDB.guardarCatalogo(data);
-      console.log('[POS] Catálogo offline actualizado en segundo plano.');
+      console.log(`[POS] Catálogo offline sincronizado con éxito (${data.total_productos || 0} productos).`);
     }
   } catch (e) {
     console.warn('[POS] No se pudo sincronizar el catálogo offline en este ciclo:', e);
   }
+}
+
+function habilitarVentaContingenciaOffline() {
+  const overlay = document.getElementById('overlayCajaCerrada');
+  if (overlay) overlay.style.display = 'none';
+  marcarModoDesconectado(true);
+  toast('⚡ Caja habilitada en Modo Contingencia Offline. Puede vender con normalidad.', 'warn');
 }
 
 let sincronizandoOfflineEnCurso = false;
@@ -2667,6 +2685,13 @@ window.addEventListener('load', () => {
       sincronizarVentasPendientes();
     }
   }, 25000);
+
+  // Sincronización periódica automática del catálogo cada 10 minutos cuando hay red
+  setInterval(() => {
+    if (!posEstadoOfflineActivo && !posModoOfflineForzado && navigator.onLine) {
+      sincronizarCatalogoOfflineSilencioso();
+    }
+  }, 10 * 60 * 1000);
 });
 
 
