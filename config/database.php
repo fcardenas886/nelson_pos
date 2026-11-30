@@ -365,6 +365,23 @@ function getDB() {
                 PDO::ATTR_EMULATE_PREPARES => false,
             ]);
         } catch (PDOException $e) {
+            http_response_code(503);
+            $isApi = (isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '/api/') !== false)
+                     || (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
+
+            if ($isApi) {
+                if (!headers_sent()) {
+                    header('Content-Type: application/json; charset=utf-8');
+                }
+                echo json_encode([
+                    'success' => false,
+                    'error' => 'Base de datos temporalmente no disponible.',
+                    'offline' => true,
+                    'db_error' => true
+                ], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+
             die("<div style='font-family:sans-serif; padding:20px; color:#c0392b; background:#fadbd8; border-radius:8px; margin:20px;'>
                 <h2>⚠️ Error de conexión a la Base de Datos</h2>
                 <p><strong>Detalle:</strong> " . htmlspecialchars($e->getMessage()) . "</p>

@@ -6,6 +6,9 @@ header('Pragma: no-cache');
 
 require_once __DIR__ . '/../config/database.php';
 
+// Verificar salud real de la base de datos
+$pdo = getDB();
+
 $t0 = microtime(true);
 
 $response = [

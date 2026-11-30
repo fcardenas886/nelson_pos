@@ -78,7 +78,18 @@ self.addEventListener('fetch', (event) => {
             setTimeout(() => reject(new Error('NetworkTimeout')), 2500)
           );
 
-          return await Promise.race([fetchPromise, timeoutPromise]);
+          const res = await Promise.race([fetchPromise, timeoutPromise]);
+          if (res && res.ok && res.status === 200) {
+            return res;
+          }
+
+          // Si el servidor web responde con error (500, 502, 503 por MySQL caído o mantenimiento), servir pos.php desde la caché
+          console.warn(`[SW] Servidor reportó estado HTTP ${res?.status || 503}. Sirviendo pos.php desde caché PWA.`);
+          const cached = await caches.match(req);
+          if (cached) return cached;
+          const cachedPos = await caches.match('pos.php');
+          if (cachedPos) return cachedPos;
+          return res;
         } catch (err) {
           console.log('[SW] Sin conexión o VPS caída: Sirviendo pos.php desde caché PWA');
           const cached = await caches.match(req);
