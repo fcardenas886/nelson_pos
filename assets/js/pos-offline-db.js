@@ -178,97 +178,123 @@ class PosOfflineDB {
    */
   async buscarProductoOffline(query) {
     await this.init();
-    const q = String(query).trim().toLowerCase();
-    if (!q) return [];
+    const q = String(query || '').trim().toLowerCase();
 
-    return new Promise(async (resolve) => {
-      const tx = this.db.transaction(['productos', 'codigos_alt', 'promociones'], 'readonly');
-      const storeProd = tx.objectStore('productos');
-      const storeAlt = tx.objectStore('codigos_alt');
-      const storePromo = tx.objectStore('promociones');
+    return new Promise((resolve) => {
+      try {
+        const tx = this.db.transaction(['productos', 'codigos_alt', 'promociones'], 'readonly');
+        const storeProd = tx.objectStore('productos');
+        const storeAlt = tx.objectStore('codigos_alt');
+        const storePromo = tx.objectStore('promociones');
 
-      // Traer todos los productos para búsqueda en memoria (muy rápido para catálogos de hasta 15.000 ítems)
-      const reqProd = storeProd.getAll();
-      const reqAlt = storeAlt.getAll();
-      const reqPromo = storePromo.getAll();
+        // Traer todos los productos para búsqueda en memoria (ultrarrápido para catálogos locales)
+        const reqProd = storeProd.getAll();
+        const reqAlt = storeAlt.getAll();
+        const reqPromo = storePromo.getAll();
 
-      let prods = [];
-      let alts = [];
-      let promos = [];
+        let prods = [];
+        let alts = [];
+        let promos = [];
 
-      reqProd.onsuccess = () => { prods = reqProd.result || []; };
-      reqAlt.onsuccess = () => { alts = reqAlt.result || []; };
-      reqPromo.onsuccess = () => { promos = reqPromo.result || []; };
+        reqProd.onsuccess = () => { prods = reqProd.result || []; };
+        reqAlt.onsuccess = () => { alts = reqAlt.result || []; };
+        reqPromo.onsuccess = () => { promos = reqPromo.result || []; };
 
-      tx.oncomplete = () => {
-        const promoMap = new Map();
-        for (const pr of promos) {
-          promoMap.set(pr.ProductoID, pr);
-        }
-
-        // Mapeo de códigos alternativos por código de barra
-        const altByCode = new Map();
-        for (const a of alts) {
-          altByCode.set(a.CodigoBarras.toLowerCase(), a);
-        }
-
-        const resultados = [];
-
-        // 1. Coincidencia exacta por código alternativo
-        if (altByCode.has(q)) {
-          const matchAlt = altByCode.get(q);
-          const p = prods.find(item => item.ProductoID === matchAlt.ProductoID);
-          if (p) {
-            const promo = promoMap.get(p.ProductoID);
-            resultados.push(this._formatearResultado(p, promo, matchAlt));
-          }
-        }
-
-        // 2. Coincidencias en productos principales
-        for (const p of prods) {
-          const cod = p.CodigoBarras.toLowerCase();
-          const plu = p.CodigoPLU ? String(p.CodigoPLU).toLowerCase() : '';
-          const nom = p.Nombre.toLowerCase();
-
-          // Evitar duplicar si ya fue agregado por código alternativo
-          if (resultados.some(r => r.ProductoID === p.ProductoID)) continue;
-
-          if (cod === q || plu === q || nom.includes(q)) {
-            const promo = promoMap.get(p.ProductoID);
-            resultados.push(this._formatearResultado(p, promo, null));
+        tx.oncomplete = () => {
+          const promoMap = new Map();
+          for (const pr of promos) {
+            if (pr && pr.ProductoID) promoMap.set(pr.ProductoID, pr);
           }
 
-          if (resultados.length >= 40) break;
-        }
+          // Si query está vacío, retornar catálogo inicial (hasta 80 productos) para poblar la grilla visual
+          if (!q) {
+            const iniciales = prods.slice(0, 80).map(p => this._formatearResultado(p, promoMap.get(p.ProductoID), null)).filter(Boolean);
+            resolve(iniciales);
+            return;
+          }
 
-        resolve(resultados);
-      };
+          // Mapeo seguro de códigos alternativos por código de barra (tolerante a nulos)
+          const altByCode = new Map();
+          for (const a of alts) {
+            if (a && a.CodigoBarras) {
+              altByCode.set(String(a.CodigoBarras).trim().toLowerCase(), a);
+            }
+          }
+
+          const resultados = [];
+
+          // 1. Coincidencia exacta por código alternativo
+          if (altByCode.has(q)) {
+            const matchAlt = altByCode.get(q);
+            const p = prods.find(item => item && item.ProductoID === matchAlt.ProductoID);
+            if (p) {
+              const promo = promoMap.get(p.ProductoID);
+              const formatted = this._formatearResultado(p, promo, matchAlt);
+              if (formatted) resultados.push(formatted);
+            }
+          }
+
+          // 2. Coincidencias en productos principales (seguro contra nulos)
+          for (const p of prods) {
+            if (!p) continue;
+            const cod = p.CodigoBarras ? String(p.CodigoBarras).trim().toLowerCase() : '';
+            const plu = p.CodigoPLU ? String(p.CodigoPLU).trim().toLowerCase() : '';
+            const nom = p.Nombre ? String(p.Nombre).toLowerCase() : '';
+            const pid = String(p.ProductoID || '');
+
+            // Evitar duplicar si ya fue agregado por código alternativo
+            if (resultados.some(r => r.ProductoID === p.ProductoID)) continue;
+
+            if (cod === q || plu === q || nom.includes(q) || pid === q) {
+              const promo = promoMap.get(p.ProductoID);
+              const formatted = this._formatearResultado(p, promo, null);
+              if (formatted) resultados.push(formatted);
+            }
+
+            if (resultados.length >= 50) break;
+          }
+
+          resolve(resultados);
+        };
+
+        tx.onerror = (e) => {
+          console.error('[IndexedDB] Error en transacción buscarProductoOffline:', e);
+          resolve([]);
+        };
+      } catch (err) {
+        console.error('[IndexedDB] Excepción en buscarProductoOffline:', err);
+        resolve([]);
+      }
     });
   }
 
   _formatearResultado(p, promo, altMatch) {
+    if (!p) return null;
     return {
       ProductoID: p.ProductoID,
-      CodigoBarras: p.CodigoBarras,
-      Nombre: p.Nombre,
-      PrecioVenta: p.PrecioVenta,
-      CostoCompra: p.CostoCompra,
-      Stock: p.Stock,
-      StockMinimo: p.StockMinimo,
-      UnidadMedida: p.UnidadMedida,
+      CodigoBarras: p.CodigoBarras || '',
+      Nombre: p.Nombre || '',
+      PrecioVenta: p.PrecioVenta !== undefined ? p.PrecioVenta : 0,
+      CostoCompra: p.CostoCompra !== undefined ? p.CostoCompra : 0,
+      Stock: p.Stock !== undefined ? p.Stock : 0,
+      StockMinimo: p.StockMinimo !== undefined ? p.StockMinimo : 0,
+      UnidadMedida: p.UnidadMedida || 'UN',
       ControlaStock: p.ControlaStock !== undefined ? parseInt(p.ControlaStock) : 1,
       EsPesable: p.EsPesable ? 1 : 0,
-      CodigoPLU: p.CodigoPLU,
-      CategoriaID: p.CategoriaID,
-      CategoriaNombre: p.CategoriaNombre,
+      EsPrecioVariable: p.EsPrecioVariable ? 1 : 0,
+      EsAfecto: p.EsAfecto !== undefined ? p.EsAfecto : 1,
+      Iva: p.Iva !== undefined ? p.Iva : 19,
+      CodigoPLU: p.CodigoPLU || '',
+      CategoriaID: p.CategoriaID || null,
+      CategoriaNombre: p.CategoriaNombre || 'Sin Categoría',
       PromocionID: promo ? promo.PromocionID : null,
       PromoTipo: promo ? promo.Tipo : null,
       PromoCantMin: promo ? promo.CantidadMinima : null,
       PromoDescPorc: promo ? promo.DescuentoPorcentaje : null,
       PromoPrecioOf: promo ? promo.PrecioOferta : null,
-      CodigoAltMatch: altMatch ? altMatch.CodigoBarras : null,
+      CodigoAltMatch: altMatch ? (altMatch.CodigoBarras || null) : null,
       AltDescripcion: altMatch ? altMatch.Descripcion : null,
-      AltCantidad: altMatch ? altMatch.Cantidad : 1.000,
+      AltCantidad: altMatch ? (parseFloat(altMatch.Cantidad) || 1.000) : 1.000,
       AltPrecioVenta: altMatch ? altMatch.PrecioVenta : null
     };
   }

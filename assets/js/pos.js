@@ -362,17 +362,20 @@ async function buscarProductoConFallback(query) {
   query = String(query).trim();
   if (!query) return [];
 
-  // 1. Si no estamos forzados y no estamos en offline confirmado, intentar la API remota con timeout breve
-  if (!posModoOfflineForzado && !posEstadoOfflineActivo && navigator.onLine) {
+  // 1. Si no estamos forzados a offline y hay adaptador de red activo, intentar la API remota
+  if (!posModoOfflineForzado && navigator.onLine) {
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2000);
+      const timeoutId = setTimeout(() => controller.abort(), 3000);
       const res = await fetch(`api/buscar_producto.php?q=${encodeURIComponent(query)}`, {
         signal: controller.signal
       });
       clearTimeout(timeoutId);
       const data = await res.json();
-      if (data && data.success && Array.isArray(data.productos)) {
+      if (data && data.success && Array.isArray(data.productos) && data.productos.length > 0) {
+        if (posEstadoOfflineActivo) {
+          marcarModoDesconectado(false);
+        }
         return data.productos;
       }
     } catch (netErr) {
@@ -721,7 +724,7 @@ async function cargarProductos(query = '') {
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2500);
+    const timeoutId = setTimeout(() => controller.abort(), 3500);
     const res = await fetch(url, { signal: controller.signal });
     clearTimeout(timeoutId);
     const data = await res.json();
@@ -735,7 +738,7 @@ async function cargarProductos(query = '') {
     console.warn('[POS] Error al cargar productos por red. Intentando IndexedDB...', err);
     marcarModoDesconectado(true);
     if (window.posOfflineDB) {
-      const offlineProds = await window.posOfflineDB.buscarProductoOffline('');
+      const offlineProds = await window.posOfflineDB.buscarProductoOffline(query);
       productosCache = offlineProds;
       renderProductosGrid();
     } else {
@@ -2428,6 +2431,9 @@ function marcarModoDesconectado(desconectado) {
         : '<i class="fa-solid fa-triangle-exclamation"></i> <strong>Modo Contingencia (Sin Conexión)</strong> &bull; Las ventas se guardan en este equipo';
     }
   } else {
+    if (bar && !posModoOfflineForzado) {
+      bar.style.display = 'none';
+    }
     if (pill) {
       pill.style.background = 'rgba(16, 185, 129, 0.12)';
       pill.style.borderColor = 'rgba(16, 185, 129, 0.3)';
@@ -2465,7 +2471,7 @@ async function verificarConectividadReal(forzar = false) {
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2000);
+    const timeoutId = setTimeout(() => controller.abort(), 3000);
 
     const res = await fetch(`api/ping.php?_t=${ahora}`, {
       method: 'GET',

@@ -1,6 +1,6 @@
 // Service Worker Autónomo para Minimarket POS
 // Versión de caché alineada con el sistema
-const CACHE_NAME = 'minimarket-pos-cache-v4.12.0';
+const CACHE_NAME = 'minimarket-pos-cache-v4.13.0';
 
 const PRECACHE_ASSETS = [
   'pos.php',

@@ -28,6 +28,9 @@
       <button type="button" id="btnSincronizarOffline" onclick="sincronizarVentasPendientes()" class="btn btn-warning" style="display: none; padding: 0.2rem 0.6rem; font-size: 0.75rem; font-weight: bold;">
         <i class="fa-solid fa-rotate"></i> Sincronizar
       </button>
+      <button type="button" id="btnReintentarRed" onclick="verificarConectividadReal(true)" class="btn btn-sm" title="Verificar si la conexión con el servidor ya regresó" style="background: rgba(245, 158, 11, 0.25); border: 1px solid #f59e0b; color: #fbbf24; padding: 0.2rem 0.65rem; font-size: 0.75rem; font-weight: bold; border-radius: 6px; cursor: pointer;">
+        <i class="fa-solid fa-arrows-rotate"></i> Comprobar Red
+      </button>
     </div>
   </div>
   
