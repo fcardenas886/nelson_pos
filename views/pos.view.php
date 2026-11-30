@@ -925,6 +925,36 @@ async function ejecutarConsultaPrecio() {
   </div>
 </div>
 
+<!-- Modal de Reautenticación por Sesión Expirada al Sincronizar Offline -->
+<div id="modalReautenticarSync" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); z-index: 3000; align-items: center; justify-content: center; padding: 1rem;">
+  <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--border-dark, #334155); border-radius: 14px; width: 100%; max-width: 420px; padding: 2rem; box-shadow: var(--shadow-lg, 0 20px 25px -5px rgba(0,0,0,0.5));">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <i class="fa-solid fa-lock" style="font-size: 2.5rem; color: var(--warning, #f59e0b); margin-bottom: 0.75rem;"></i>
+      <h3 style="color: #fff; margin: 0 0 0.5rem 0; font-size: 1.25rem;">Reanudar Sesión para Sincronizar</h3>
+      <p style="color: var(--text-muted, #94a3b8); font-size: 0.88rem; margin: 0; line-height: 1.4;">
+        Tu sesión en el servidor expiró mientras el equipo estuvo sin conexión. Ingresa tu contraseña para subir las ventas pendientes al sistema.
+      </p>
+    </div>
+    <form id="formReautenticarSync" onsubmit="enviarReautenticacionSync(event)">
+      <div style="margin-bottom: 1rem;">
+        <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">Usuario / Cajero</label>
+        <input type="text" id="syncAuthUsuario" class="form-control" style="width: 100%;" required>
+      </div>
+      <div style="margin-bottom: 1.5rem;">
+        <label style="display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.35rem;">Contraseña</label>
+        <input type="password" id="syncAuthPassword" class="form-control" style="width: 100%;" placeholder="Ingresa tu clave de acceso" required autofocus>
+      </div>
+      <div id="syncAuthError" style="display: none; color: #f87171; font-size: 0.82rem; margin-bottom: 1rem; text-align: center;"></div>
+      <div style="display: flex; gap: 0.75rem;">
+        <button type="button" onclick="cerrarModalReautenticarSync()" class="btn btn-secondary" style="flex: 1;">Cerrar</button>
+        <button type="submit" id="btnSyncAuthSubmit" class="btn btn-success" style="flex: 1.5; font-weight: 600;">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Sincronizar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
   window.BALANZA_PREFIJO_INDIVIDUAL = "<?= htmlspecialchars($configBalanza['BALANZA_PREFIJO_INDIVIDUAL'] ?? '20') ?>";
   window.BALANZA_TIPO_EAN = "<?= htmlspecialchars($configBalanza['BALANZA_TIPO_EAN'] ?? 'plu_peso') ?>";
@@ -932,8 +962,10 @@ async function ejecutarConsultaPrecio() {
   window.BALANZA_INGRESO_MANUAL = "<?= htmlspecialchars($configBalanza['BALANZA_INGRESO_MANUAL'] ?? 'peso') ?>";
   window.COTIZACION_PRELOAD = <?= $cotizacionPreload > 0 ? $cotizacionPreload : 'null' ?>;
   window.CONFIG_SUPERVISION = <?= json_encode($configSupervision) ?>;
+  window.CURRENT_USER_ID = <?= (int)($user['id'] ?? 1) ?>;
   window.CURRENT_USER_ROL = "<?= htmlspecialchars($user['rol'] ?? 'Cajero') ?>";
   window.CURRENT_USER_NAME = "<?= htmlspecialchars($user['nombre'] ?? '') ?>";
+  window.CURRENT_USERNAME = "<?= htmlspecialchars($user['username'] ?? '') ?>";
   window.POS_DISENO_GRID_DEFAULT = "<?= htmlspecialchars($posDisenoGridDefault ?? 'estandar') ?>";
   window.POS_LAYOUT_MODO = "<?= htmlspecialchars($posLayoutModo ?? 'supermercado') ?>";
   window.CSRF_TOKEN = "<?= htmlspecialchars(csrfToken()) ?>";

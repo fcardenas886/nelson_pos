@@ -18,8 +18,13 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/precios_helper.php';
 
 if (empty($_SESSION['usuario'])) {
+    http_response_code(401);
     if (ob_get_length()) ob_clean();
-    echo json_encode(['success' => false, 'error' => 'No autorizado']);
+    echo json_encode([
+        'success' => false,
+        'error' => 'No autorizado. La sesión en el servidor expiró.',
+        'session_expired' => true
+    ], JSON_UNESCAPED_UNICODE);
     exit;
 }
 

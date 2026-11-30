@@ -2624,6 +2624,14 @@ async function sincronizarVentasPendientes() {
     });
 
     const data = await res.json();
+
+    // Si la sesión PHP expiró mientras la red estuvo apagada, solicitar reautenticación transparente
+    if (res.status === 401 || (data && !data.success && (data.session_expired || String(data.error || '').toLowerCase().includes('autorizado')))) {
+      console.warn('[POS] Sesión de servidor expirada al sincronizar offline. Solicitando credenciales...');
+      abrirModalReautenticarSync();
+      return;
+    }
+
     if (data.success && Array.isArray(data.sincronizadas)) {
       const idsSincronizados = data.sincronizadas.map(s => s.id_temporal);
       await window.posOfflineDB.eliminarVentasSincronizadas(idsSincronizados);
@@ -2642,6 +2650,77 @@ async function sincronizarVentasPendientes() {
     if (btnSync) {
       btnSync.disabled = false;
       btnSync.innerHTML = '<i class="fa-solid fa-rotate"></i> Sincronizar';
+    }
+  }
+}
+
+function abrirModalReautenticarSync() {
+  const modal = document.getElementById('modalReautenticarSync');
+  if (!modal) {
+    toast('Sesión en servidor expirada. Inicia sesión en una pestaña para autorizar la sincronización.', 'warn');
+    return;
+  }
+  const userInput = document.getElementById('syncAuthUsuario');
+  const passInput = document.getElementById('syncAuthPassword');
+  const errEl = document.getElementById('syncAuthError');
+  if (userInput) userInput.value = window.CURRENT_USERNAME || window.CURRENT_USER_NAME || '';
+  if (passInput) passInput.value = '';
+  if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+  modal.style.display = 'flex';
+  setTimeout(() => {
+    if (passInput) passInput.focus();
+  }, 100);
+}
+
+function cerrarModalReautenticarSync() {
+  const modal = document.getElementById('modalReautenticarSync');
+  if (modal) modal.style.display = 'none';
+}
+
+async function enviarReautenticacionSync(e) {
+  if (e) e.preventDefault();
+  const userInput = document.getElementById('syncAuthUsuario');
+  const passInput = document.getElementById('syncAuthPassword');
+  const errEl = document.getElementById('syncAuthError');
+  const btn = document.getElementById('btnSyncAuthSubmit');
+  const u = (userInput?.value || '').trim();
+  const p = (passInput?.value || '').trim();
+
+  if (!u || !p) return;
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Validando...';
+  }
+  if (errEl) errEl.style.display = 'none';
+
+  try {
+    const res = await fetch('api/reautenticar.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, password: p })
+    });
+    const data = await res.json();
+    if (!data.success) {
+      if (errEl) {
+        errEl.style.display = 'block';
+        errEl.textContent = data.error || 'Credenciales incorrectas.';
+      }
+      return;
+    }
+
+    cerrarModalReautenticarSync();
+    toast('🟢 Sesión reanudada con éxito. Sincronizando ventas...', 'success');
+    sincronizarVentasPendientes();
+  } catch (netErr) {
+    if (errEl) {
+      errEl.style.display = 'block';
+      errEl.textContent = 'Error de conexión: ' + netErr.message;
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Sincronizar';
     }
   }
 }
