@@ -105,7 +105,7 @@ $changelogActual = APP_CHANGELOG[APP_VERSION] ?? [];
 
     let progress = 0;
     const interval = setInterval(() => {
-      progress = Math.min(100, progress + Math.floor(Math.random() * 8) + 4);
+      progress = Math.min(100, progress + Math.floor(Math.random() * 3) + 2);
       bar.style.width = progress + '%';
       txt.textContent = progress + '%';
 
@@ -121,10 +121,10 @@ $changelogActual = APP_CHANGELOG[APP_VERSION] ?? [];
           setTimeout(() => {
             overlay.style.display = 'none';
             try { localStorage.setItem('last_seen_version', CURRENT_VERSION); } catch (e) {}
-          }, 400);
-        }, 900);
+          }, 450);
+        }, 1800);
       }
-    }, 120);
+    }, 180);
   })();
 </script>
 

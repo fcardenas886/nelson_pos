@@ -1,10 +1,17 @@
 <?php
 // Version de la app: unica fuente de verdad, para que login y footer nunca queden desincronizados.
-define('APP_VERSION', 'v4.14.0');
+define('APP_VERSION', 'v5.0.0');
 
 // Novedades reales por versión, para la pantalla de bienvenida y el módulo "Acerca de".
 // Registra la cronología completa de la evolución del sistema desde su inicio.
 define('APP_CHANGELOG', [
+    'v5.0.0' => [
+        '¡Nueva App Móvil para Android y Celulares (PWA)!: Ahora puedes instalar el sistema directo en tu teléfono con botón "Instalar App" y acceso desde la pantalla de inicio.',
+        'Venta Rápida con Escáner de Cámara: Usa la cámara del celular como pistola lectora (con linterna y beep) para vender al instante sin tener que abrir un turno nuevo.',
+        'Dashboard y Estadísticas Rápidas en Tiempo Real: Revisa ventas de hoy, comparativa vs ayer, ganancia estimada, gráfico por hora, top productos y detalle completo de cada venta.',
+        'Acceso Rápido por Código QR y Sesión Recordada: Escanea el código QR desde la caja del PC para ingresar al celular, guardar tu contraseña y mantener tu sesión activa.',
+        'Verificador de Precios en Pasillo y Comprobantes WhatsApp: Consulta precios, ofertas y stock con la cámara y envía tickets por WhatsApp en un toque.',
+    ],
     'v4.14.0' => [
         'Blindaje Integral de Contingencia Offline PWA: Garantía de operación continua y ventas ininterrumpidas ante caídas del servidor o corte de internet.',
         'Catálogo Offline Resiliente: Búsqueda instantánea en IndexedDB protegida contra valores nulos en códigos de barras y PLU con población garantizada de grilla sin pantallas en blanco.',

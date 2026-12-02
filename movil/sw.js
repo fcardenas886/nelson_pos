@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nelson-pos-movil-v4';
+const CACHE_NAME = 'nelson-pos-movil-v5.0.0';
 const ASSETS = [
   'manifest.json',
   'css/movil.css',
