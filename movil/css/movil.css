@@ -617,3 +617,35 @@ html, body {
   background: linear-gradient(90deg, #6366f1, #38bdf8);
 }
 
+/* Filtros Estadísticas por Venta (Pestaña Más) */
+.m-filter-row {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.7rem;
+}
+.m-chip {
+  border: 1px solid var(--m-border);
+  background: var(--m-card-sub);
+  color: var(--m-muted);
+  border-radius: 999px;
+  padding: 0.34rem 0.72rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.m-chip.active {
+  border-color: var(--m-primary);
+  background: var(--m-primary-soft);
+  color: #c7d2fe;
+}
+.m-sale-row.clickable {
+  cursor: pointer;
+  padding: 0.7rem 0.4rem;
+  border-radius: 10px;
+}
+.m-sale-row.clickable:active {
+  background: rgba(99, 102, 241, 0.14);
+}
+
+

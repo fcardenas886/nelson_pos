@@ -162,6 +162,8 @@ async function cambiarTabMovil(tabId, btnEl) {
   actualizarVisibilidadCheckoutBar();
   if (tabId === 'tabDashboard' && window.ES_SUPERVISOR) {
     cargarDashboard(true);
+  } else if (tabId === 'tabMas' && window.ES_SUPERVISOR) {
+    cargarVentasStatsMovil();
   }
 }
 
@@ -314,7 +316,7 @@ async function cargarDashboard(silencioso = false) {
       ultEl.innerHTML = data.ultimas_ventas.map(v => {
         const esMovil = v.OrigenVenta === 'MOVIL';
         return `
-          <div class="m-sale-row">
+          <div class="m-sale-row clickable" onclick="verDetalleVentaMovil(${v.VentaID})">
             <div>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
                 <strong style="color: #fff;">#${v.VentaID}</strong>
@@ -322,8 +324,11 @@ async function cargarDashboard(silencioso = false) {
               </div>
               <div style="font-size: 0.74rem; color: #94a3b8;">${v.Hora} · ${mEsc(v.Metodos)} · ${mEsc(v.Cajero)}</div>
             </div>
-            <div style="font-weight: 800; color: ${v.Estado === 'Anulada' ? '#f87171' : '#34d399'};">
-              ${mFmt(v.MontoTotal)}
+            <div style="text-align: right;">
+              <div style="font-weight: 800; color: ${v.Estado === 'Anulada' ? '#f87171' : '#34d399'};">
+                ${mFmt(v.MontoTotal)}
+              </div>
+              <div style="font-size: 0.68rem; color: #818cf8;">Ver detalle &rsaquo;</div>
             </div>
           </div>
         `;
@@ -897,3 +902,168 @@ function enviarTicketWhatsapp() {
 
   window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
 }
+
+// ==========================================================================
+// Estadísticas por Venta y Detalle Individual (Pestaña Más + Dashboard)
+// ==========================================================================
+let mVentasPeriodo = 'hoy';
+let mVentasOrigen = 'TODOS';
+let mDetalleVentaActual = null;
+
+function selPeriodoVentas(periodo, btnEl) {
+  mVentasPeriodo = periodo;
+  document.querySelectorAll('#mVentasPeriodos .m-chip').forEach(c => c.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  cargarVentasStatsMovil();
+}
+
+function selOrigenVentas(origen, btnEl) {
+  mVentasOrigen = origen;
+  document.querySelectorAll('#mVentasOrigenes .m-chip').forEach(c => c.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  cargarVentasStatsMovil();
+}
+
+async function cargarVentasStatsMovil() {
+  if (!window.ES_SUPERVISOR) return;
+  const listEl = document.getElementById('mVentasDetalleList');
+  const icon = document.getElementById('mVentasRefreshIcon');
+  const q = (document.getElementById('mVentasSearch')?.value || '').trim();
+  if (icon) icon.classList.add('fa-spin');
+
+  try {
+    const url = `api/ventas_detalle.php?periodo=${encodeURIComponent(mVentasPeriodo)}&origen=${encodeURIComponent(mVentasOrigen)}&q=${encodeURIComponent(q)}&_t=${Date.now()}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'Error al cargar ventas.');
+
+    const st = data.stats;
+    document.getElementById('mVStatsTotal').textContent = mFmt(st.total_monto);
+    document.getElementById('mVStatsCant').textContent = `${st.total_cant} venta(s)` + (st.anuladas_cant > 0 ? ` · ${st.anuladas_cant} anul.` : '');
+    document.getElementById('mVStatsUtil').textContent = mFmt(st.utilidad_total);
+    document.getElementById('mVStatsProm').textContent = `Prom. ${mFmt(st.ticket_promedio)}`;
+
+    if (!data.ventas || data.ventas.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center; padding:1.25rem 0.5rem; color:#94a3b8;">No hay ventas con estos filtros.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = data.ventas.map(v => {
+      const esMovil = v.OrigenVenta === 'MOVIL';
+      const anulada = v.Estado === 'Anulada';
+      return `
+        <div class="m-sale-row clickable" onclick="verDetalleVentaMovil(${v.VentaID})">
+          <div style="min-width:0; padding-right:0.5rem;">
+            <div style="display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap;">
+              <strong style="color:#fff;">#${v.VentaID}</strong>
+              <span class="m-badge ${esMovil ? 'm-badge-movil' : 'm-badge-pos'}">${esMovil ? '📱 Móvil' : '🖥️ Caja'}</span>
+              ${anulada ? '<span class="m-badge" style="background:rgba(239,68,68,0.2);color:#f87171;">Anulada</span>' : ''}
+            </div>
+            <div style="font-size:0.74rem; color:#94a3b8; margin-top:0.15rem;">
+              ${mEsc(v.FechaFmt)} · ${v.CantItems} ítem(s) · ${mEsc(v.Metodos)}
+            </div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div style="font-weight:800; color:${anulada ? '#f87171' : '#34d399'};">${mFmt(v.MontoTotal)}</div>
+            <div style="font-size:0.7rem; color:#38bdf8;">Util. ${mFmt(v.UtilidadEst)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    if (listEl) listEl.innerHTML = `<div style="color:#f87171;">${mEsc(err.message)}</div>`;
+  } finally {
+    if (icon) icon.classList.remove('fa-spin');
+  }
+}
+
+async function verDetalleVentaMovil(ventaId) {
+  const modal = document.getElementById('mModalDetalleVenta');
+  const titulo = document.getElementById('mDetVentaTitulo');
+  const sub = document.getElementById('mDetVentaSub');
+  const body = document.getElementById('mDetVentaBody');
+  if (!modal) return;
+
+  titulo.textContent = `Venta #${ventaId}`;
+  sub.textContent = 'Cargando detalle...';
+  body.innerHTML = '<div style="text-align:center;padding:1.5rem;color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin"></i> Cargando...</div>';
+  modal.style.display = 'flex';
+
+  try {
+    const res = await fetch(`api/ventas_detalle.php?id=${ventaId}&_t=${Date.now()}`);
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || 'No se pudo cargar el detalle.');
+
+    const v = data.venta;
+    mDetalleVentaActual = data;
+    const esMovil = v.OrigenVenta === 'MOVIL';
+
+    titulo.innerHTML = `Venta #${v.VentaID} <span class="m-badge ${esMovil ? 'm-badge-movil' : 'm-badge-pos'}">${esMovil ? '📱 Móvil' : '🖥️ Caja'}</span>`;
+    sub.textContent = `${v.FechaFmt} · ${v.CajaNombre} · Cajero: ${v.Cajero}`;
+
+    const itemsHtml = (data.items || []).map(it => `
+      <div style="display:flex; justify-content:space-between; gap:0.5rem; padding:0.45rem 0; border-bottom:1px solid rgba(51,65,85,0.45);">
+        <div style="min-width:0;">
+          <div style="font-weight:700; color:#f8fafc;">${it.Cantidad}x ${mEsc(it.Nombre)}</div>
+          <div style="font-size:0.73rem; color:#94a3b8;">
+            ${mFmt(it.PrecioUnitario)} c/u ${Number(it.Descuento) > 0 ? `<span style="color:#fbbf24;">(-${mFmt(it.Descuento)})</span>` : ''}
+            · Ganancia: <span style="color:#38bdf8;">${mFmt(it.UtilidadLinea)}</span>
+          </div>
+        </div>
+        <strong style="color:#fff; white-space:nowrap;">${mFmt(it.Subtotal)}</strong>
+      </div>
+    `).join('');
+
+    const pagosHtml = (data.pagos || []).map(p => `
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#cbd5e1;">
+        <span>${mEsc(p.MetodoPago)}</span>
+        <strong>${mFmt(p.Monto)}</strong>
+      </div>
+    `).join('');
+
+    body.innerHTML = `
+      ${v.ClienteNombre ? `<div style="margin-bottom:0.65rem; font-size:0.8rem; color:#bae6fd;"><i class="fa-solid fa-user"></i> Cliente: <strong>${mEsc(v.ClienteNombre)}</strong></div>` : ''}
+      <div style="background:var(--m-card-sub); border:1px solid var(--m-border); border-radius:12px; padding:0.75rem; margin-bottom:0.75rem; max-height:240px; overflow-y:auto;">
+        ${itemsHtml}
+      </div>
+      <div style="background:var(--m-card-sub); border:1px solid var(--m-border); border-radius:12px; padding:0.75rem; margin-bottom:0.9rem;">
+        ${Number(v.DescuentoGlobal) > 0 ? `<div style="display:flex; justify-content:space-between; font-size:0.82rem; color:#fbbf24; margin-bottom:0.25rem;"><span>Descuento Global:</span><strong>-${mFmt(v.DescuentoGlobal)}</strong></div>` : ''}
+        <div style="display:flex; justify-content:space-between; font-size:1.05rem; margin-bottom:0.4rem;">
+          <span>Total (${mEsc(v.TipoDocumento)})</span>
+          <strong style="color:${v.Estado === 'Anulada' ? '#f87171' : '#34d399'};">${mFmt(v.MontoTotal)}</strong>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:#38bdf8; margin-bottom:0.45rem; padding-bottom:0.45rem; border-bottom:1px dashed var(--m-border);">
+          <span>Utilidad Estimada:</span>
+          <strong>${mFmt(v.UtilidadEstimada)}</strong>
+        </div>
+        ${pagosHtml}
+        ${Number(v.Vuelto) > 0 ? `<div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#fbbf24; margin-top:0.25rem;"><span>Vuelto:</span><strong>${mFmt(v.Vuelto)}</strong></div>` : ''}
+      </div>
+      <div style="display:flex; gap:0.6rem;">
+        <button type="button" onclick="enviarDetalleWhatsapp()" class="m-btn m-btn-success" style="flex:1;">
+          <i class="fa-brands fa-whatsapp"></i> WhatsApp
+        </button>
+        <button type="button" onclick="cerrarModalDetalleVentaMovil()" class="m-btn m-btn-secondary" style="flex:1;">Cerrar</button>
+      </div>
+    `;
+  } catch (err) {
+    body.innerHTML = `<div style="color:#f87171; padding:1rem; text-align:center;">${mEsc(err.message)}</div>`;
+  }
+}
+
+function cerrarModalDetalleVentaMovil() {
+  const modal = document.getElementById('mModalDetalleVenta');
+  if (modal) modal.style.display = 'none';
+}
+
+function enviarDetalleWhatsapp() {
+  if (!mDetalleVentaActual) return;
+  const v = mDetalleVentaActual.venta;
+  let txt = `*${window.EMPRESA_NOMBRE}*\nDetalle Venta #${v.VentaID}\nFecha: ${v.FechaFmt}\n--------------------\n`;
+  (mDetalleVentaActual.items || []).forEach(it => {
+    txt += `• ${it.Cantidad}x ${it.Nombre}: ${mFmt(it.Subtotal)}\n`;
+  });
+  txt += `--------------------\n*TOTAL: ${mFmt(v.MontoTotal)}*\n¡Gracias por su compra!`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+}
+

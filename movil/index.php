@@ -274,6 +274,54 @@ $logoUrl = $cfg['MINIMARKET_LOGO_URL'] ?? '';
       </p>
     </div>
 
+    <?php if ($esSupervisor): ?>
+    <!-- Estadísticas por Venta y Detalle -->
+    <div class="m-card">
+      <div class="m-card-title">
+        <span><i class="fa-solid fa-file-invoice-dollar" style="color: #818cf8;"></i> Estadísticas por Venta</span>
+        <button type="button" onclick="cargarVentasStatsMovil()" class="m-pill-btn" style="padding: 0.18rem 0.55rem; font-size: 0.7rem;">
+          <i class="fa-solid fa-rotate" id="mVentasRefreshIcon"></i> Actualizar
+        </button>
+      </div>
+
+      <div class="m-filter-row" id="mVentasPeriodos">
+        <button type="button" class="m-chip active" onclick="selPeriodoVentas('hoy', this)">Hoy</button>
+        <button type="button" class="m-chip" onclick="selPeriodoVentas('ayer', this)">Ayer</button>
+        <button type="button" class="m-chip" onclick="selPeriodoVentas('semana', this)">7 días</button>
+        <button type="button" class="m-chip" onclick="selPeriodoVentas('mes', this)">Este mes</button>
+      </div>
+
+      <div class="m-filter-row" id="mVentasOrigenes">
+        <button type="button" class="m-chip active" onclick="selOrigenVentas('TODOS', this)">Todas</button>
+        <button type="button" class="m-chip" onclick="selOrigenVentas('MOVIL', this)">📱 Móvil</button>
+        <button type="button" class="m-chip" onclick="selOrigenVentas('POS', this)">🖥️ Caja PC</button>
+      </div>
+
+      <div class="m-search-row" style="margin-bottom: 0.65rem;">
+        <input type="search" id="mVentasSearch" class="m-input" placeholder="Buscar N° venta, producto o cajero..." style="padding: 0.55rem 0.75rem; font-size: 0.85rem;" onkeydown="if(event.key==='Enter'){event.preventDefault();cargarVentasStatsMovil();}">
+        <button type="button" onclick="cargarVentasStatsMovil()" class="m-btn m-btn-primary" style="padding: 0.55rem 0.85rem;">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+      </div>
+
+      <div class="m-kpi-grid" style="margin-bottom: 0.65rem;">
+        <div class="m-kpi-mini" style="background: var(--m-card-sub);">
+          <div class="m-kpi-mini-label">Total Período</div>
+          <div class="m-kpi-mini-val" id="mVStatsTotal" style="color: #34d399;">$0</div>
+          <div id="mVStatsCant" style="font-size: 0.68rem; color: var(--m-muted);">0 ventas</div>
+        </div>
+        <div class="m-kpi-mini" style="background: var(--m-card-sub);">
+          <div class="m-kpi-mini-label">Ganancia / Ticket Prom.</div>
+          <div class="m-kpi-mini-val" id="mVStatsUtil" style="color: #38bdf8;">$0</div>
+          <div id="mVStatsProm" style="font-size: 0.68rem; color: var(--m-muted);">Prom. $0</div>
+        </div>
+      </div>
+
+      <div style="font-size: 0.72rem; color: var(--m-muted); margin-bottom: 0.35rem;">Toca cualquier venta para ver su detalle completo:</div>
+      <div id="mVentasDetalleList" style="font-size: 0.83rem; color: var(--m-muted);">Cargando ventas...</div>
+    </div>
+    <?php endif; ?>
+
     <div class="m-card" style="display: flex; flex-direction: column; gap: 0.65rem;">
       <div class="m-card-title" style="margin-bottom: 0.25rem;">Accesos del Sistema</div>
       <?php if ($esSupervisor): ?>
@@ -390,6 +438,22 @@ $logoUrl = $cfg['MINIMARKET_LOGO_URL'] ?? '';
         Listo
       </button>
     </div>
+  </div>
+</div>
+
+<!-- Modal Detalle de Venta Histórica -->
+<div id="mModalDetalleVenta" class="m-modal-overlay" onclick="if(event.target===this) cerrarModalDetalleVentaMovil()">
+  <div class="m-modal-sheet">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+      <div>
+        <h3 style="margin: 0; font-size: 1.12rem; font-weight: 800;" id="mDetVentaTitulo">Detalle Venta</h3>
+        <div id="mDetVentaSub" style="font-size: 0.76rem; color: var(--m-muted); margin-top: 0.15rem;"></div>
+      </div>
+      <button type="button" onclick="cerrarModalDetalleVentaMovil()" style="background: none; border: none; color: var(--m-muted); font-size: 1.25rem; cursor: pointer;">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div id="mDetVentaBody" style="font-size: 0.85rem;">Cargando...</div>
   </div>
 </div>
 
