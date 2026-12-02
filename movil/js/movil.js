@@ -101,6 +101,7 @@ function abrirModalInstalarMovil() {
   if (!modal || !body) return;
 
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isEdge = /EdgA|Edg\//i.test(navigator.userAgent);
   const sinHttps = !window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
 
   let html = '';
@@ -112,6 +113,17 @@ function abrirModalInstalarMovil() {
           <li>Toca el ícono <strong>Compartir</strong> (<i class="fa-solid fa-arrow-up-from-bracket"></i>) abajo en Safari.</li>
           <li>Desliza y selecciona <strong>"Agregar a inicio"</strong>.</li>
           <li>Toca <strong>Agregar</strong> arriba a la derecha.</li>
+        </ol>
+      </div>
+    `;
+  } else if (isEdge) {
+    html = `
+      <div style="background:var(--m-card-sub); border:1px solid var(--m-border); border-radius:12px; padding:0.9rem;">
+        <strong>En Microsoft Edge (Android):</strong>
+        <ol style="margin:0.5rem 0 0 1.2rem; padding:0;">
+          <li>Toca el menú de las <strong>3 líneas (≡)</strong> abajo a la derecha en Edge.</li>
+          <li>Elige <strong>"Agregar al teléfono"</strong> o <strong>"Instalar aplicación"</strong>.</li>
+          <li>Confirma tocando <strong>Agregar / Instalar</strong>.</li>
         </ol>
       </div>
     `;

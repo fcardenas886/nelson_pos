@@ -48,6 +48,19 @@
   </div>
 </div>
 
+<script>
+// Respaldo para navegadores móviles que envían User-Agent de escritorio (ej. Edge Android)
+(function() {
+  try {
+    const isSmallScreen = window.innerWidth <= 768 && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+    const preferPc = document.cookie.indexOf('nelson_prefer_pc=') !== -1;
+    if (isSmallScreen && !preferPc) {
+      window.location.replace('movil/selector.php');
+    }
+  } catch (e) {}
+})();
+</script>
+
 <style>
 .index-main-grid {
   display: grid;

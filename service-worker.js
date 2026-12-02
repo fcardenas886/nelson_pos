@@ -61,13 +61,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 1. Excluir explícitamente cierre de sesión y login de la intercepción PWA
+  // 1. Excluir app móvil (/movil/), cierre de sesión y login de la intercepción del SW raíz
   if (
+    url.pathname.includes('/movil/') ||
     url.pathname.endsWith('logout.php') ||
     url.pathname.endsWith('login.php') ||
     url.pathname.includes('/api/auth')
   ) {
-    return; // Petición directa a la red nativa sin caché
+    return; // Petición directa a la red nativa o manejada por movil/sw.js
   }
 
   // 2. Navegación (Páginas HTML): Network First con timeout acelerado (2.5s) y fallback a Cache
@@ -87,7 +88,7 @@ self.addEventListener('fetch', (event) => {
           });
 
           const timeoutPromise = new Promise((_, reject) =>
-            setTimeout(() => reject(new Error('NetworkTimeout')), 2500)
+            setTimeout(() => reject(new Error('NetworkTimeout')), 4500)
           );
 
           const res = await Promise.race([fetchPromise, timeoutPromise]);
