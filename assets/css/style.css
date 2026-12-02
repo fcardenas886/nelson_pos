@@ -263,7 +263,40 @@ body {
   }
 }
 
-/* Layout container */
+/* Layout container & Responsive Grid */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.index-main-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 960px) {
+  .navbar {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.55rem 0.85rem;
+  }
+  .nav-links {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+    scrollbar-width: thin;
+  }
+  .container {
+    padding: 1rem;
+  }
+  .index-main-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
 .container {
   max-width: 1400px;
   width: 100%;

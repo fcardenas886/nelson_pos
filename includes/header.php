@@ -458,8 +458,8 @@ function copiarUrlQrMovil() {
 </script>
 
 <!-- Modal Código QR App Móvil -->
-<div id="modalQrAppMovil" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(8px); z-index: 2500; align-items: center; justify-content: center; padding: 1rem;" onclick="if(event.target===this) cerrarModalQrMovil()">
-  <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--border-dark, #334155); border-radius: 16px; width: 100%; max-width: 420px; padding: 1.5rem; box-shadow: 0 20px 45px rgba(0,0,0,0.5); text-align: center;">
+<div id="modalQrAppMovil" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; max-width: 100vw; height: 100dvh; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); z-index: 9500; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto;" onclick="if(event.target===this) cerrarModalQrMovil()">
+  <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--border-dark, #334155); border-radius: 16px; width: 100%; max-width: min(420px, calc(100vw - 2rem)); padding: 1.5rem; box-shadow: 0 20px 45px rgba(0,0,0,0.5); text-align: center; margin: auto;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
       <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 0.45rem;">
         <i class="fa-solid fa-mobile-screen-button" style="color: #38bdf8;"></i> Abrir App en tu Celular

@@ -49,7 +49,7 @@
 </div>
 
 <!-- Accesos Rápidos & Últimas Ventas -->
-<div style="display: grid; grid-template-columns: 340px 1fr; gap: 1.5rem;">
+<div class="index-main-grid">
   
   <!-- Accesos directos -->
   <div class="table-card" style="padding: 1.25rem;">
@@ -87,11 +87,12 @@
   </div>
 
   <!-- Últimas Ventas -->
-  <div class="table-card">
+  <div class="table-card" style="min-width: 0;">
     <div class="table-header">
       <h2 style="font-size: 1.1rem; font-weight: 600;">Últimas Ventas Registradas</h2>
       <a href="ventas.php" style="color: #818cf8; text-decoration: none; font-size: 0.85rem;">Ver todas &rarr;</a>
     </div>
+    <div style="overflow-x: auto;">
     <table class="table">
       <thead>
         <tr>
@@ -122,6 +123,7 @@
         <?php endif; ?>
       </tbody>
     </table>
+    </div>
   </div>
 
 </div>

@@ -1,4 +1,10 @@
 <?php
+require_once __DIR__ . '/includes/auth.php';
+requireLogin();
+if (esDispositivoMovil() && empty($_COOKIE['nelson_prefer_pc'])) {
+    header('Location: movil/selector.php');
+    exit;
+}
 require_once __DIR__ . '/includes/header.php';
 
 $pdo = getDB();
