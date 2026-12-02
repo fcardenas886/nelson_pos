@@ -388,10 +388,24 @@ document.addEventListener('DOMContentLoaded', function() {
 // Modal QR App Celular
 <?php
 $localLanIp = '';
-if (in_array($_SERVER['HTTP_HOST'] ?? '', ['localhost', '127.0.0.1']) || str_starts_with($_SERVER['HTTP_HOST'] ?? '', 'localhost:')) {
-    $hostIp = @gethostbyname(gethostname());
-    if ($hostIp && filter_var($hostIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && $hostIp !== '127.0.0.1') {
-        $localLanIp = $hostIp;
+$httpHost = $_SERVER['HTTP_HOST'] ?? '';
+if (in_array($httpHost, ['localhost', '127.0.0.1']) || str_starts_with($httpHost, 'localhost:') || str_ends_with($httpHost, '.test')) {
+    $sock = @stream_socket_client('udp://8.8.8.8:53', $errno, $errstr, 1);
+    if ($sock) {
+        $localName = @stream_socket_get_name($sock, false);
+        @fclose($sock);
+        if ($localName) {
+            $hostIp = explode(':', $localName)[0];
+            if ($hostIp && filter_var($hostIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && $hostIp !== '127.0.0.1') {
+                $localLanIp = $hostIp;
+            }
+        }
+    }
+    if ($localLanIp === '') {
+        $hostIp = @gethostbyname(gethostname());
+        if ($hostIp && filter_var($hostIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && $hostIp !== '127.0.0.1') {
+            $localLanIp = $hostIp;
+        }
     }
 }
 ?>
