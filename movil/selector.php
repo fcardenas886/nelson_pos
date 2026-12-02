@@ -165,7 +165,7 @@ try {
       </div>
 
       <!-- Botón Instalar App PWA -->
-      <div id="selectorInstallBox" class="install-banner" style="display: none;">
+      <div id="selectorInstallBox" class="install-banner">
         <div style="font-size: 0.82rem; color: #d1fae5; line-height: 1.3;">
           <strong>📲 Instalar como App</strong><br>
           <span style="opacity: 0.85;">Ábrela directo desde tu pantalla de inicio.</span>
@@ -200,6 +200,10 @@ try {
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
 
+    if (isStandalone && installBox) {
+      installBox.style.display = 'none';
+    }
+
     if (isIos && !isStandalone && iosHint) {
       iosHint.style.display = 'block';
     }
@@ -212,11 +216,18 @@ try {
 
     if (btnInstall) {
       btnInstall.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        if (installBox) installBox.style.display = 'none';
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+          if (installBox) installBox.style.display = 'none';
+          return;
+        }
+        if (isIos) {
+          alert('En iPhone (Safari): toca el botón Compartir abajo y elige "Agregar a inicio".');
+        } else {
+          alert('En Android (Chrome): toca los 3 puntos (⋮) arriba a la derecha y elige "Agregar a la pantalla principal" o "Instalar aplicación".');
+        }
       });
     }
   </script>

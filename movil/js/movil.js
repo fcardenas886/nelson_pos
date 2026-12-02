@@ -77,17 +77,71 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 async function ejecutarInstalacionPWA() {
-  if (!mDeferredPrompt) return;
-  mDeferredPrompt.prompt();
-  const choice = await mDeferredPrompt.userChoice;
-  if (choice && choice.outcome === 'accepted') {
-    mToast('✅ App instalada en tu pantalla de inicio', 'success');
+  if (mDeferredPrompt) {
+    mDeferredPrompt.prompt();
+    const choice = await mDeferredPrompt.userChoice;
+    if (choice && choice.outcome === 'accepted') {
+      mToast('✅ App instalada en tu pantalla de inicio', 'success');
+      const bHead = document.getElementById('btnHeaderInstall');
+      const cardMas = document.getElementById('mInstallCard');
+      if (bHead) bHead.style.display = 'none';
+      if (cardMas) cardMas.style.display = 'none';
+    }
+    mDeferredPrompt = null;
+    return;
   }
-  mDeferredPrompt = null;
-  const bHead = document.getElementById('btnHeaderInstall');
-  const cardMas = document.getElementById('mInstallCard');
-  if (bHead) bHead.style.display = 'none';
-  if (cardMas) cardMas.style.display = 'none';
+
+  // Fallback guía paso a paso (iPhone Safari, o pruebas locales sin HTTPS)
+  abrirModalInstalarMovil();
+}
+
+function abrirModalInstalarMovil() {
+  const modal = document.getElementById('mModalInstalar');
+  const body = document.getElementById('mModalInstalarBody');
+  if (!modal || !body) return;
+
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const sinHttps = !window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+
+  let html = '';
+  if (isIos) {
+    html = `
+      <div style="background:var(--m-card-sub); border:1px solid var(--m-border); border-radius:12px; padding:0.9rem;">
+        <strong>En iPhone / iPad (Safari):</strong>
+        <ol style="margin:0.5rem 0 0 1.2rem; padding:0;">
+          <li>Toca el ícono <strong>Compartir</strong> (<i class="fa-solid fa-arrow-up-from-bracket"></i>) abajo en Safari.</li>
+          <li>Desliza y selecciona <strong>"Agregar a inicio"</strong>.</li>
+          <li>Toca <strong>Agregar</strong> arriba a la derecha.</li>
+        </ol>
+      </div>
+    `;
+  } else {
+    html = `
+      <div style="background:var(--m-card-sub); border:1px solid var(--m-border); border-radius:12px; padding:0.9rem;">
+        <strong>En Android (Google Chrome):</strong>
+        <ol style="margin:0.5rem 0 0 1.2rem; padding:0;">
+          <li>Toca el menú de los <strong>3 puntos (⋮)</strong> arriba a la derecha del navegador.</li>
+          <li>Elige <strong>"Agregar a la pantalla principal"</strong> o <strong>"Instalar aplicación"</strong>.</li>
+          <li>Confirma tocando <strong>Agregar / Instalar</strong>.</li>
+        </ol>
+      </div>
+    `;
+    if (sinHttps) {
+      html += `
+        <div style="margin-top:0.75rem; padding:0.7rem 0.85rem; border-radius:10px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.35); color:#fde68a; font-size:0.8rem;">
+          <i class="fa-solid fa-circle-info"></i> Estás probando por red local sin candado HTTPS (por eso Chrome pide usar el menú ⋮). Cuando esté en la VPS (<code>https://</code>), este botón abrirá la instalación directa en 1 toque.
+        </div>
+      `;
+    }
+  }
+
+  body.innerHTML = html;
+  modal.style.display = 'flex';
+}
+
+function cerrarModalInstalarMovil() {
+  const modal = document.getElementById('mModalInstalar');
+  if (modal) modal.style.display = 'none';
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -99,7 +153,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
   const iosCard = document.getElementById('mIosInstallHint');
-  if (isIos && !isStandalone && iosCard) {
+  if (isStandalone) {
+    if (bHead) bHead.style.display = 'none';
+    const cardMas = document.getElementById('mInstallCard');
+    if (cardMas) cardMas.style.display = 'none';
+  } else if (isIos && iosCard) {
     iosCard.style.display = 'block';
   }
 

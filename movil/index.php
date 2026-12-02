@@ -50,8 +50,8 @@ $logoUrl = $cfg['MINIMARKET_LOGO_URL'] ?? '';
     </div>
   </div>
   <div class="m-header-actions">
-    <button type="button" id="btnHeaderInstall" class="m-pill-btn install" style="display: none;">
-      <i class="fa-solid fa-download"></i> Instalar
+    <button type="button" id="btnHeaderInstall" class="m-pill-btn install">
+      <i class="fa-solid fa-download"></i> Instalar App
     </button>
     <a href="selector.php?modo=pc" class="m-pill-btn" title="Cambiar a Versión PC">
       <i class="fa-solid fa-desktop"></i> PC
@@ -257,7 +257,7 @@ $logoUrl = $cfg['MINIMARKET_LOGO_URL'] ?? '';
 
   <!-- PESTAÑA 4: MÁS OPCIONES E INSTALACIÓN -->
   <section id="tabMas" class="m-tab-panel">
-    <div id="mInstallCard" class="m-card" style="display: none; background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.08)); border-color: rgba(16, 185, 129, 0.4);">
+    <div id="mInstallCard" class="m-card" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.08)); border-color: rgba(16, 185, 129, 0.4);">
       <h3 style="margin: 0 0 0.4rem 0; font-size: 1rem; color: #34d399;"><i class="fa-solid fa-mobile-screen"></i> Instalar como App en el Celular</h3>
       <p style="font-size: 0.83rem; color: #cbd5e1; margin: 0 0 0.85rem 0; line-height: 1.4;">
         Agrega un acceso directo en tu pantalla de inicio para abrir el sistema en pantalla completa con un toque.
@@ -454,6 +454,20 @@ $logoUrl = $cfg['MINIMARKET_LOGO_URL'] ?? '';
       </button>
     </div>
     <div id="mDetVentaBody" style="font-size: 0.85rem;">Cargando...</div>
+  </div>
+</div>
+
+<!-- Modal Guía de Instalación PWA -->
+<div id="mModalInstalar" class="m-modal-overlay" onclick="if(event.target===this) cerrarModalInstalarMovil()">
+  <div class="m-modal-sheet">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+      <h3 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #34d399;"><i class="fa-solid fa-mobile-screen-button"></i> Instalar App en tu Celular</h3>
+      <button type="button" onclick="cerrarModalInstalarMovil()" style="background: none; border: none; color: var(--m-muted); font-size: 1.25rem; cursor: pointer;">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div id="mModalInstalarBody" style="font-size: 0.86rem; color: #cbd5e1; line-height: 1.5; margin-bottom: 1rem;"></div>
+    <button type="button" onclick="cerrarModalInstalarMovil()" class="m-btn m-btn-primary" style="width: 100%;">Entendido</button>
   </div>
 </div>
 
