@@ -6,6 +6,12 @@
   <title><?= htmlspecialchars($nombreEmpresa ?? 'Minimarket POS') ?> - Acceso</title>
   <link rel="stylesheet" href="assets/css/style.css?v=<?= APP_VERSION ?>">
   <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+  <?php if (!empty($next) && $next === 'movil'): ?>
+  <link rel="manifest" href="movil/manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <?php endif; ?>
   <script>
     (function() {
       try {
@@ -27,7 +33,9 @@
       </div>
     <?php endif; ?>
     <h1 class="login-title"><?= htmlspecialchars($nombreEmpresa ?? 'Minimarket POS') ?></h1>
-    <p style="color: var(--text-muted); font-size: 0.9rem;">Acceso al Sistema Web</p>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">
+      <?= (!empty($next) && $next === 'movil') ? '📱 Acceso App Móvil' : 'Acceso al Sistema Web' ?>
+    </p>
   </div>
 
   <?php if (!empty($error)): ?>
@@ -37,18 +45,24 @@
     </div>
   <?php endif; ?>
 
-  <form method="POST" action="login.php" style="display: flex; flex-direction: column; gap: 1.25rem;">
+  <form method="POST" action="login.php" style="display: flex; flex-direction: column; gap: 1.15rem;">
+    <input type="hidden" name="next" value="<?= htmlspecialchars($next ?? '') ?>">
     <div>
-      <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem;">USUARIO</label>
-      <input type="text" name="username" class="form-control" placeholder="Ej: admin, cajero1" required autofocus autocomplete="off">
+      <label for="loginUsername" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem;">USUARIO</label>
+      <input type="text" id="loginUsername" name="username" class="form-control" placeholder="Ej: admin, cajero1" required autofocus autocomplete="username" autocapitalize="none">
     </div>
 
     <div>
-      <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem;">CONTRASEÑA</label>
-      <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+      <label for="loginPassword" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem;">CONTRASEÑA</label>
+      <input type="password" id="loginPassword" name="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
     </div>
 
-    <button type="submit" class="btn btn-primary btn-block" style="padding: 0.85rem; margin-top: 0.5rem; font-size: 1rem;">
+    <label style="display: flex; align-items: center; gap: 0.55rem; font-size: 0.86rem; color: var(--text-muted); cursor: pointer; user-select: none;">
+      <input type="checkbox" name="recordar" value="1" <?= (!empty($esMovil) || (!empty($next) && $next === 'movil')) ? 'checked' : '' ?> style="width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer;">
+      <span>Mantener sesión iniciada (30 días)</span>
+    </label>
+
+    <button type="submit" class="btn btn-primary btn-block" style="padding: 0.85rem; margin-top: 0.25rem; font-size: 1rem;">
       <i class="fa-solid fa-right-to-bracket"></i> Iniciar Sesión
     </button>
   </form>

@@ -385,6 +385,11 @@
             <tr>
               <td>
                 <strong style="color: var(--text);">#<?= $v['VentaID'] ?></strong>
+                <?php if (($v['OrigenVenta'] ?? 'POS') === 'MOVIL'): ?>
+                  <span class="badge" style="background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); font-size: 0.65rem; padding: 0.1rem 0.38rem; margin-left: 0.25rem;" title="Venta realizada desde App Móvil">
+                    📱 Móvil
+                  </span>
+                <?php endif; ?>
                 <?php if ($folioDisplay): ?>
                   <div style="font-size: 0.72rem; color: var(--primary); font-weight: 600;">
                     <i class="fa-solid fa-file-invoice"></i> Folio <?= htmlspecialchars($folioDisplay) ?>

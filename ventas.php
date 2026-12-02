@@ -1,7 +1,10 @@
 <?php
 require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/movil/helpers/movil_helper.php';
 
 $pdo = getDB();
+$hasOrigenVenta = ensureOrigenVentaColumn($pdo);
+$origenSelect = $hasOrigenVenta ? "COALESCE(v.OrigenVenta, 'POS') AS OrigenVenta," : "'POS' AS OrigenVenta,";
 
 // Parámetros de filtrado
 $desde = trim($_GET['desde'] ?? ($_GET['fecha'] ?? date('Y-m-d')));
@@ -80,6 +83,7 @@ $whereSql = implode(' AND ', $where);
 $query = "
     SELECT v.VentaID, v.FechaVenta, v.TipoDocumento, v.TipoDte, v.MontoNeto, v.MontoIva, 
            v.DescuentoGlobal, v.MontoTotal, v.MontoPagado, v.Vuelto, v.Estado,
+           $origenSelect
            COALESCE(dte.Folio, v.Folio) AS FolioDoc,
            COALESCE(dte.PdfUrl, v.DtePdfPath) AS DtePdfUrl,
            dte.EstadoSii AS DteEstadoSii,

@@ -279,6 +279,11 @@ $changelogActual = APP_CHANGELOG[APP_VERSION] ?? [];
   </ul>
 
   <div style="display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0;">
+    <!-- Botón App Celular (Código QR) -->
+    <button type="button" class="theme-toggle-btn" onclick="abrirModalQrMovil()" title="Abrir App Móvil en tu Celular (Escanear QR)" style="color: #38bdf8;">
+      <i class="fa-solid fa-mobile-screen-button"></i>
+    </button>
+
     <!-- Botón Modo Claro / Oscuro -->
     <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleThemeLive()" title="Alternar Modo Claro / Oscuro">
       <i class="fa-solid fa-sun" id="themeToggleIcon"></i>
@@ -378,5 +383,114 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
+
+<script>
+// Modal QR App Celular
+<?php
+$localLanIp = '';
+if (in_array($_SERVER['HTTP_HOST'] ?? '', ['localhost', '127.0.0.1']) || str_starts_with($_SERVER['HTTP_HOST'] ?? '', 'localhost:')) {
+    $hostIp = @gethostbyname(gethostname());
+    if ($hostIp && filter_var($hostIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && $hostIp !== '127.0.0.1') {
+        $localLanIp = $hostIp;
+    }
+}
+?>
+function obtenerUrlMovilBase(usarLan = false) {
+  const loc = window.location;
+  const pathParts = loc.pathname.split('/');
+  pathParts.pop(); // quitar archivo.php
+  const basePath = pathParts.join('/') + '/movil/';
+  if (usarLan && '<?= htmlspecialchars($localLanIp) ?>') {
+    const port = loc.port ? (':' + loc.port) : '';
+    return loc.protocol + '//<?= htmlspecialchars($localLanIp) ?>' + port + basePath;
+  }
+  return loc.origin + basePath;
+}
+
+function renderQrMovilSvg(url) {
+  const cont = document.getElementById('qrMovilCanvasBox');
+  if (!cont || typeof qrcode === 'undefined') return;
+  try {
+    const qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    cont.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 3, scalable: true });
+    const svg = cont.querySelector('svg');
+    if (svg) {
+      svg.style.width = '210px';
+      svg.style.height = '210px';
+      svg.style.display = 'block';
+      svg.style.margin = '0 auto';
+      svg.style.borderRadius = '10px';
+    }
+  } catch (e) {
+    cont.innerHTML = '<div style="color:#ef4444;font-size:0.85rem;">Error al generar QR</div>';
+  }
+}
+
+function abrirModalQrMovil() {
+  const modal = document.getElementById('modalQrAppMovil');
+  if (!modal) return;
+  const url = obtenerUrlMovilBase(Boolean('<?= htmlspecialchars($localLanIp) ?>'));
+  const inp = document.getElementById('qrMovilUrlInput');
+  if (inp) inp.value = url;
+  modal.style.display = 'flex';
+  renderQrMovilSvg(url);
+}
+
+function cerrarModalQrMovil() {
+  const modal = document.getElementById('modalQrAppMovil');
+  if (modal) modal.style.display = 'none';
+}
+
+function actualizarQrMovilDesdeInput() {
+  const inp = document.getElementById('qrMovilUrlInput');
+  if (inp && inp.value.trim()) renderQrMovilSvg(inp.value.trim());
+}
+
+function copiarUrlQrMovil() {
+  const inp = document.getElementById('qrMovilUrlInput');
+  if (!inp) return;
+  navigator.clipboard?.writeText(inp.value).then(() => {
+    if (typeof toast === 'function') toast('Enlace copiado al portapapeles', 'success');
+  }).catch(() => {});
+}
+</script>
+
+<!-- Modal Código QR App Móvil -->
+<div id="modalQrAppMovil" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(8px); z-index: 2500; align-items: center; justify-content: center; padding: 1rem;" onclick="if(event.target===this) cerrarModalQrMovil()">
+  <div style="background: var(--card-bg, #1e293b); border: 1px solid var(--border-dark, #334155); border-radius: 16px; width: 100%; max-width: 420px; padding: 1.5rem; box-shadow: 0 20px 45px rgba(0,0,0,0.5); text-align: center;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 0.45rem;">
+        <i class="fa-solid fa-mobile-screen-button" style="color: #38bdf8;"></i> Abrir App en tu Celular
+      </h3>
+      <button type="button" onclick="cerrarModalQrMovil()" style="background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div id="qrMovilCanvasBox" style="background: #fff; padding: 0.75rem; border-radius: 14px; display: inline-block; margin-bottom: 1rem;"></div>
+
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 0.85rem 0; line-height: 1.45;">
+      Escanea este código QR con la cámara de tu teléfono para ingresar, guardar tu clave e <strong>instalarla como App</strong>.
+    </p>
+
+    <div style="display: flex; gap: 0.4rem; margin-bottom: 0.9rem;">
+      <input type="text" id="qrMovilUrlInput" class="form-control" style="font-size: 0.78rem; padding: 0.4rem 0.6rem;" oninput="actualizarQrMovilDesdeInput()">
+      <button type="button" onclick="copiarUrlQrMovil()" class="btn btn-secondary" style="padding: 0.4rem 0.7rem; font-size: 0.78rem;" title="Copiar enlace">
+        <i class="fa-regular fa-copy"></i>
+      </button>
+    </div>
+
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="movil/index.php" class="btn btn-primary" style="flex: 1; font-size: 0.85rem;">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir aquí
+      </a>
+      <button type="button" onclick="cerrarModalQrMovil()" class="btn btn-secondary" style="flex: 1; font-size: 0.85rem;">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/vendor/qrcode.min.js?v=<?= APP_VERSION ?>"></script>
 
 <main class="container">

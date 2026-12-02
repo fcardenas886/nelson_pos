@@ -58,6 +58,9 @@
       <a href="pos.php" class="btn btn-primary" style="justify-content: flex-start; padding: 0.75rem 1rem;">
         <i class="fa-solid fa-cart-shopping" style="font-size: 1.1rem;"></i> Caja Registradora (POS)
       </a>
+      <button type="button" onclick="abrirModalQrMovil()" class="btn btn-secondary" style="justify-content: flex-start; padding: 0.75rem 1rem; border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">
+        <i class="fa-solid fa-qrcode" style="font-size: 1.1rem;"></i> App Celular (Escanear QR)
+      </button>
       <?php if ($esSupervisorNav): ?>
       <a href="compras.php" class="btn btn-secondary" style="justify-content: flex-start; padding: 0.75rem 1rem;">
         <i class="fa-solid fa-truck-ramp-box" style="font-size: 1.1rem;"></i> Recepción de Compras

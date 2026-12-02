@@ -1,9 +1,19 @@
 <?php
-session_start();
 require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/includes/auth.php';
 
+$next = trim($_POST['next'] ?? $_GET['next'] ?? '');
+$esMovil = esDispositivoMovil();
+
 if (!empty($_SESSION['usuario'])) {
+    if ($next === 'movil') {
+        header('Location: movil/index.php');
+        exit;
+    }
+    if ($esMovil && empty($_COOKIE['nelson_prefer_pc'])) {
+        header('Location: movil/selector.php');
+        exit;
+    }
     header('Location: index.php');
     exit;
 }
@@ -19,6 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $username = trim($_POST['username'] ?? '');
         $password = trim($_POST['password'] ?? '');
+        $recordar = !empty($_POST['recordar']);
 
         if (!empty($username) && !empty($password)) {
             try {
@@ -45,6 +56,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             'username' => $user['NombreUsuario'],
                             'rol' => $user['Rol']
                         ];
+                        if ($recordar) {
+                            rememberMeSetCookie((int)$user['UsuarioID'], (string)$user['PasswordHash'], 30);
+                        } else {
+                            rememberMeClearCookie();
+                        }
+
+                        if ($next === 'movil') {
+                            header('Location: movil/index.php');
+                            exit;
+                        }
+                        if ($esMovil) {
+                            header('Location: movil/selector.php');
+                            exit;
+                        }
                         header('Location: index.php');
                         exit;
                     }

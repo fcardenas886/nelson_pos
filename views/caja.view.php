@@ -651,6 +651,13 @@ async function verDetalleTurno(id) {
         <span>${diffNetaHtml}</span>
       </div>
 
+      ${(data.movil_resumen && data.movil_resumen.cant > 0) ? `
+        <div style="margin-top: 0.45rem; padding: 0.55rem 0.75rem; border-radius: 8px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; color: #bae6fd;">
+          <span><i class="fa-solid fa-mobile-screen"></i> Ventas registradas desde <strong>App Móvil</strong> en este turno (${data.movil_resumen.cant})</span>
+          <strong style="color: #38bdf8;">${fmt(data.movil_resumen.total)}</strong>
+        </div>
+      ` : ''}
+
       ${bitacoraHtml}
 
       <div style="margin-top: 0.25rem;">

@@ -5,9 +5,100 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/../config/database.php';
 
-function requireLogin() {
+function esDispositivoMovil(): bool {
+    $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
+    return (bool)preg_match('/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i', $ua);
+}
+
+function rememberSecret(): string {
+    return hash('sha256', (defined('DB_PASS') ? DB_PASS : 'nelson') . '|SoluTI_POS_Remember_2026|' . (defined('DB_NAME') ? DB_NAME : 'pos'));
+}
+
+function rememberCookiePath(): string {
+    $script = $_SERVER['SCRIPT_NAME'] ?? '/';
+    // Detectar raíz del proyecto (ej. /nelson-pos/ o /)
+    if (preg_match('#^(.*?)/movil/#', $script, $m)) {
+        return ($m[1] === '' ? '/' : $m[1] . '/');
+    }
+    $dir = rtrim(dirname($script), '/\\');
+    return ($dir === '' || $dir === '.') ? '/' : $dir . '/';
+}
+
+function rememberMeSetCookie(int $userId, string $passwordHash, int $days = 30): void {
+    $exp = time() + ($days * 86400);
+    $frag = substr($passwordHash, 0, 12);
+    $payload = $userId . '|' . $exp;
+    $sig = hash_hmac('sha256', $payload . '|' . $frag, rememberSecret());
+    $value = base64_encode($payload . '|' . $sig);
+    $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    setcookie('nelson_remember', $value, [
+        'expires' => $exp,
+        'path' => rememberCookiePath(),
+        'secure' => $secure,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+}
+
+function rememberMeClearCookie(): void {
+    $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    foreach (array_unique([rememberCookiePath(), '/']) as $p) {
+        setcookie('nelson_remember', '', [
+            'expires' => time() - 3600,
+            'path' => $p,
+            'secure' => $secure,
+            'httponly' => true,
+            'samesite' => 'Lax'
+        ]);
+    }
+}
+
+function rememberMeTryRestore(): void {
+    if (!empty($_SESSION['usuario']) || empty($_COOKIE['nelson_remember'])) {
+        return;
+    }
+    $decoded = base64_decode((string)$_COOKIE['nelson_remember'], true);
+    if (!$decoded) return;
+    $parts = explode('|', $decoded, 3);
+    if (count($parts) !== 3) return;
+    [$uid, $exp, $sig] = $parts;
+    $uid = (int)$uid;
+    $exp = (int)$exp;
+    if ($uid <= 0 || $exp < time()) {
+        return;
+    }
+    try {
+        $pdo = getDB();
+        $stmt = $pdo->prepare("
+            SELECT u.UsuarioID, u.Nombre, u.NombreUsuario, u.PasswordHash, u.Activo, r.Nombre AS Rol
+            FROM usuarios u
+            JOIN roles r ON u.RolID = r.RolID
+            WHERE u.UsuarioID = :uid AND u.Activo = TRUE
+            LIMIT 1
+        ");
+        $stmt->execute([':uid' => $uid]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$user) return;
+        $frag = substr((string)$user['PasswordHash'], 0, 12);
+        $expected = hash_hmac('sha256', $uid . '|' . $exp . '|' . $frag, rememberSecret());
+        if (hash_equals($expected, $sig)) {
+            $_SESSION['usuario'] = [
+                'id' => (int)$user['UsuarioID'],
+                'nombre' => $user['Nombre'],
+                'username' => $user['NombreUsuario'],
+                'rol' => $user['Rol']
+            ];
+        }
+    } catch (Exception $e) {
+        // Silencioso si BD no disponible temporalmente
+    }
+}
+
+rememberMeTryRestore();
+
+function requireLogin($loginPath = 'login.php') {
     if (empty($_SESSION['usuario'])) {
-        header('Location: login.php');
+        header('Location: ' . $loginPath);
         exit;
     }
 }

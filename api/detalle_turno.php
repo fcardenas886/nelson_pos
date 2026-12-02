@@ -2,6 +2,7 @@
 header('Content-Type: application/json');
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../movil/helpers/movil_helper.php';
 
 if (empty($_SESSION['usuario'])) {
     echo json_encode(['success' => false, 'error' => 'Sesión no iniciada']);
@@ -106,6 +107,21 @@ try {
     $stmtBitacora->execute([':tid' => $turnoID]);
     $bitacora = $stmtBitacora->fetchAll();
 
+    // 3b. Desglose de ventas originadas desde App Móvil en este turno
+    $movilResumen = ['cant' => 0, 'total' => 0];
+    if (ensureOrigenVentaColumn($pdo)) {
+        $stmtMovil = $pdo->prepare("
+            SELECT COUNT(*) AS cant, COALESCE(SUM(MontoTotal), 0) AS total
+            FROM ventas
+            WHERE TurnoID = :tid AND Estado = 'Completada' AND OrigenVenta = 'MOVIL'
+        ");
+        $stmtMovil->execute([':tid' => $turnoID]);
+        $mRow = $stmtMovil->fetch(PDO::FETCH_ASSOC);
+        if ($mRow) {
+            $movilResumen = ['cant' => (int)$mRow['cant'], 'total' => (int)$mRow['total']];
+        }
+    }
+
     // 4. Cálculos de cuadratura
     $apertura = (int)$turno['MontoApertura'];
     $ventasEfectivo = $ventasMetodos['Efectivo'];
@@ -143,6 +159,7 @@ try {
             'Estado' => $turno['Estado']
         ],
         'ventas' => $ventasMetodos,
+        'movil_resumen' => $movilResumen,
         'movimientos' => $movimientosTotales,
         'bitacora' => $bitacora,
         'cuadraje' => [
