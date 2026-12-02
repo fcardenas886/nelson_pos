@@ -48,6 +48,20 @@
   </div>
 </div>
 
+<style>
+.index-main-grid {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 1.5rem;
+}
+@media (max-width: 960px) {
+  .index-main-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+</style>
+
 <!-- Accesos Rápidos & Últimas Ventas -->
 <div class="index-main-grid">
   
