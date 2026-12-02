@@ -543,3 +543,77 @@ html, body {
   max-width: 90%;
   text-align: center;
 }
+
+/* Estadísticas Rápidas Móviles */
+.m-var-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.m-var-pill.up { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+.m-var-pill.down { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+.m-var-pill.flat { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+
+.m-hour-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  height: 92px;
+  padding-top: 0.4rem;
+  overflow-x: auto;
+}
+.m-hour-col {
+  flex: 1;
+  min-width: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  height: 100%;
+  justify-content: flex-end;
+}
+.m-hour-bar {
+  width: 100%;
+  max-width: 22px;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #818cf8, #4f46e5);
+  min-height: 4px;
+  transition: height 0.3s ease;
+}
+.m-hour-bar.peak {
+  background: linear-gradient(180deg, #34d399, #059669);
+}
+.m-hour-lbl {
+  font-size: 0.65rem;
+  color: var(--m-muted);
+  font-weight: 700;
+}
+
+.m-top-item {
+  margin-bottom: 0.6rem;
+}
+.m-top-item:last-child { margin-bottom: 0; }
+.m-top-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  margin-bottom: 0.25rem;
+}
+.m-top-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.6);
+  overflow: hidden;
+}
+.m-top-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6366f1, #38bdf8);
+}
+

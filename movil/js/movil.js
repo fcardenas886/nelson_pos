@@ -183,11 +183,111 @@ async function cargarDashboard(silencioso = false) {
     document.getElementById('dashTicketProm').textContent = `Ticket prom. ${mFmt(r.ticket_promedio)}`;
     document.getElementById('dashPosTotal').textContent = `${mFmt(r.pos_monto)} (${r.pos_cant})`;
     document.getElementById('dashMovilTotal').textContent = `${mFmt(r.movil_monto)} (${r.movil_cant})`;
+    document.getElementById('dashSemanaTotal').textContent = mFmt(r.total_semana);
+    document.getElementById('dashMesTotal').textContent = mFmt(r.total_mes);
+
+    const varPill = document.getElementById('dashVarAyerPill');
+    if (varPill) {
+      if (r.var_ayer_pct === null || r.var_ayer_pct === undefined) {
+        varPill.style.display = 'none';
+      } else {
+        varPill.style.display = 'inline-flex';
+        const pct = Number(r.var_ayer_pct);
+        if (pct > 0) {
+          varPill.className = 'm-var-pill up';
+          varPill.textContent = `▲ +${pct}% vs ayer`;
+        } else if (pct < 0) {
+          varPill.className = 'm-var-pill down';
+          varPill.textContent = `▼ ${pct}% vs ayer`;
+        } else {
+          varPill.className = 'm-var-pill flat';
+          varPill.textContent = `= Igual que ayer`;
+        }
+      }
+    }
+
+    document.getElementById('dashUtilidadHoy').textContent = mFmt(r.utilidad_hoy);
+    document.getElementById('dashMargenHoy').textContent = `Margen est. ${r.margen_hoy_pct}%`;
+    document.getElementById('dashDeudaFiados').textContent = mFmt(r.deuda_fiados);
+    document.getElementById('dashDeudoresCount').textContent = `${r.clientes_deudores} cliente(s)`;
 
     document.getElementById('dashEfectivo').textContent = mFmt(data.metodos_pago.Efectivo);
     document.getElementById('dashTarjeta').textContent = mFmt(data.metodos_pago.Tarjeta);
     document.getElementById('dashTransf').textContent = mFmt(data.metodos_pago.Transferencia);
     document.getElementById('dashStockBajo').textContent = r.bajo_stock;
+
+    // Gráfico de barras por hora (CSS)
+    const horasEl = document.getElementById('dashHorasChart');
+    const peakBadge = document.getElementById('dashHoraPeakBadge');
+    const horasData = data.ventas_por_hora || [];
+    if (horasData.length === 0) {
+      if (peakBadge) peakBadge.textContent = '';
+      horasEl.innerHTML = `<div style="color: #94a3b8; font-size: 0.82rem; align-self: center;">Sin ventas registradas por hora hoy.</div>`;
+    } else {
+      const maxH = Math.max(...horasData.map(h => Number(h.Total) || 0), 1);
+      const peakItem = horasData.reduce((a, b) => (Number(b.Total) > Number(a.Total) ? b : a), horasData[0]);
+      if (peakBadge) {
+        peakBadge.textContent = `Peak: ${String(peakItem.Hora).padStart(2, '0')}:00 (${mFmt(peakItem.Total)})`;
+      }
+      horasEl.innerHTML = horasData.map(h => {
+        const val = Number(h.Total) || 0;
+        const pct = Math.max(8, Math.round((val / maxH) * 66));
+        const isPeak = Number(h.Hora) === Number(peakItem.Hora);
+        return `
+          <div class="m-hour-col" title="${String(h.Hora).padStart(2, '0')}:00 · ${mFmt(val)} (${h.Cant} vtas)" onclick="mToast('${String(h.Hora).padStart(2, '0')}:00 hrs → ${mFmt(val)} (${h.Cant} ventas)', 'info')">
+            <div class="m-hour-bar ${isPeak ? 'peak' : ''}" style="height: ${pct}px;"></div>
+            <div class="m-hour-lbl">${String(h.Hora).padStart(2, '0')}h</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Top 5 productos vendidos
+    const topEl = document.getElementById('dashTopList');
+    const topPerEl = document.getElementById('dashTopPeriodo');
+    if (topPerEl) {
+      topPerEl.textContent = data.top_periodo === '7dias' ? 'Últimos 7 días' : 'Hoy';
+    }
+    const topData = data.top_productos || [];
+    if (topData.length === 0) {
+      topEl.innerHTML = `<div style="color: #94a3b8;">Aún no hay productos vendidos en este período.</div>`;
+    } else {
+      const maxTop = Math.max(...topData.map(t => Number(t.TotalVendido) || 0), 1);
+      topEl.innerHTML = topData.map((tp, i) => {
+        const w = Math.max(10, Math.round(((Number(tp.TotalVendido) || 0) / maxTop) * 100));
+        return `
+          <div class="m-top-item">
+            <div class="m-top-head">
+              <span style="color:#f8fafc; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                ${i + 1}. ${mEsc(tp.Nombre)}
+              </span>
+              <span style="white-space:nowrap; color:#34d399; font-weight:800;">
+                ${tp.Unidades} u. · ${mFmt(tp.TotalVendido)}
+              </span>
+            </div>
+            <div class="m-top-track"><div class="m-top-fill" style="width:${w}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Top 5 stock crítico
+    const critCard = document.getElementById('dashCriticosCard');
+    const critList = document.getElementById('dashCriticosList');
+    const criticos = data.criticos_top || [];
+    if (critCard && critList) {
+      if (criticos.length === 0) {
+        critCard.style.display = 'none';
+      } else {
+        critCard.style.display = 'block';
+        critList.innerHTML = criticos.map(c => `
+          <div class="m-sale-row">
+            <span style="color:#f8fafc; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:0.5rem;">${mEsc(c.Nombre)}</span>
+            <span style="color:#f87171; font-weight:800; white-space:nowrap;">${c.Stock} / mín ${c.StockMinimo}</span>
+          </div>
+        `).join('');
+      }
+    }
 
     const turnosEl = document.getElementById('dashTurnosList');
     if (!data.turnos_abiertos || data.turnos_abiertos.length === 0) {

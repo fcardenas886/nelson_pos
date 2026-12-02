@@ -73,15 +73,36 @@ $logoUrl = $cfg['MINIMARKET_LOGO_URL'] ?? '';
           <i class="fa-solid fa-rotate" id="dashRefreshIcon"></i> Actualizar
         </button>
       </div>
-      <div class="m-hero-amount" id="dashTotalHoy">$0</div>
+      <div style="display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap;">
+        <div class="m-hero-amount" id="dashTotalHoy">$0</div>
+        <span id="dashVarAyerPill" class="m-var-pill flat" style="display: none;">0% vs ayer</span>
+      </div>
       <div class="m-hero-sub">
         <span id="dashCantHoy">0 ventas</span>
         <span>&bull;</span>
         <span id="dashTicketProm">Ticket prom. $0</span>
       </div>
-      <div style="margin-top: 0.65rem; padding-top: 0.55rem; border-top: 1px dashed rgba(255,255,255,0.2); display: flex; justify-content: space-between; font-size: 0.76rem; color: #e2e8f0;">
+      <div style="margin-top: 0.65rem; padding-top: 0.55rem; border-top: 1px dashed rgba(255,255,255,0.2); display: flex; justify-content: space-between; font-size: 0.76rem; color: #e2e8f0; gap: 0.5rem; flex-wrap: wrap;">
         <span>🖥️ Caja PC: <strong id="dashPosTotal">$0</strong></span>
         <span>📱 App Móvil: <strong id="dashMovilTotal" style="color: #38bdf8;">$0</strong></span>
+      </div>
+      <div style="margin-top: 0.4rem; display: flex; justify-content: space-between; font-size: 0.74rem; color: #cbd5e1; gap: 0.5rem; flex-wrap: wrap;">
+        <span>📅 Esta semana: <strong id="dashSemanaTotal">$0</strong></span>
+        <span>🗓️ Este mes: <strong id="dashMesTotal">$0</strong></span>
+      </div>
+    </div>
+
+    <!-- Utilidad y Fiados -->
+    <div class="m-kpi-grid" style="margin-bottom: 0.65rem;">
+      <div class="m-kpi-mini" style="border-color: rgba(16, 185, 129, 0.35);">
+        <div class="m-kpi-mini-label"><i class="fa-solid fa-sack-dollar" style="color: #34d399;"></i> Ganancia Hoy (Est.)</div>
+        <div class="m-kpi-mini-val" id="dashUtilidadHoy" style="color: #34d399;">$0</div>
+        <div id="dashMargenHoy" style="font-size: 0.68rem; color: var(--m-muted); margin-top: 0.15rem;">Margen 0%</div>
+      </div>
+      <div class="m-kpi-mini" style="border-color: rgba(245, 158, 11, 0.35);">
+        <div class="m-kpi-mini-label"><i class="fa-solid fa-handshake" style="color: #fbbf24;"></i> Fiados por Cobrar</div>
+        <div class="m-kpi-mini-val" id="dashDeudaFiados" style="color: #fbbf24;">$0</div>
+        <div id="dashDeudoresCount" style="font-size: 0.68rem; color: var(--m-muted); margin-top: 0.15rem;">0 clientes</div>
       </div>
     </div>
 
@@ -102,6 +123,34 @@ $logoUrl = $cfg['MINIMARKET_LOGO_URL'] ?? '';
         <div class="m-kpi-mini-label"><i class="fa-solid fa-triangle-exclamation" style="color: #f87171;"></i> Stock Bajo</div>
         <div class="m-kpi-mini-val" id="dashStockBajo" style="color: #f87171;">0</div>
       </div>
+    </div>
+
+    <!-- Gráfico rápido por hora -->
+    <div class="m-card" id="dashHorasCard">
+      <div class="m-card-title">
+        <span><i class="fa-solid fa-clock"></i> Ventas por Hora (Hoy)</span>
+        <span id="dashHoraPeakBadge" style="font-size: 0.7rem; color: #34d399; font-weight: 700;"></span>
+      </div>
+      <div id="dashHorasChart" class="m-hour-chart">
+        <div style="color: var(--m-muted); font-size: 0.82rem; align-self: center;">Cargando...</div>
+      </div>
+    </div>
+
+    <!-- Top 5 Productos -->
+    <div class="m-card">
+      <div class="m-card-title">
+        <span><i class="fa-solid fa-trophy" style="color: #fbbf24;"></i> Top Productos Vendidos</span>
+        <span id="dashTopPeriodo" style="font-size: 0.68rem; color: var(--m-info);">Hoy</span>
+      </div>
+      <div id="dashTopList" style="font-size: 0.84rem; color: var(--m-muted);">Cargando...</div>
+    </div>
+
+    <!-- Stock Crítico Urgente -->
+    <div class="m-card" id="dashCriticosCard" style="display: none; border-color: rgba(239, 68, 68, 0.35);">
+      <div class="m-card-title">
+        <span style="color: #f87171;"><i class="fa-solid fa-box-open"></i> Reponer Urgente (Stock Crítico)</span>
+      </div>
+      <div id="dashCriticosList" style="font-size: 0.82rem;"></div>
     </div>
 
     <div class="m-card">
